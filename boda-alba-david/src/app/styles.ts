@@ -11,6 +11,6 @@ export const AppShell = styled.main`
   touch-action: none;
   background-color: var(--color-cream);
   background-image: url(${azulejoUrl});
-  background-size: 170px 170px;
+  background-size: 10.625rem 10.625rem;
   background-repeat: repeat;
 `;
