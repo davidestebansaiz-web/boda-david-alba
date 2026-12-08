@@ -1,28 +1,17 @@
 import styled from "styled-components";
 
 export const SceneSection = styled.section`
-  background: #ffffff7d;
-  position: relative;
-  width: 100%;
-  min-height: 70vh;
-  min-height: 70svh;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   overflow: hidden;
+
   canvas {
     display: block;
     width: 100% !important;
-    min-height: 130vh;
-    cursor: grab;
-    touch-action: pan-y;
-  }
-
-  canvas:active { cursor: grabbing; }
-
-  @media (max-width: 640px) {
-    min-height: 55svh;
-
-    canvas {
-      min-height: 55svh;
-    }
+    height: 100% !important;
+    cursor: default;
+    touch-action: none;
   }
 `;
 
@@ -31,7 +20,7 @@ export const LoadingMessage = styled.p<{ $isLoaded: boolean }>`
   inset: 50% auto auto 50%;
   z-index: 1;
   margin: 0;
-  color: #604b3c;
+  color: var(--color-brown-text);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;

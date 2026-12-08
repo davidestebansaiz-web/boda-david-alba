@@ -2,6 +2,7 @@ import { Canvas } from "@react-three/fiber";
 import { EffectComposer, Pixelation } from "@react-three/postprocessing";
 import { Suspense } from "react";
 
+import type { ViewId } from "../../../uses/views";
 import { useSceneState } from "../three-scene/use-scene-state";
 import { WeddingCameraControls } from "./wedding-camera-controls";
 import { WEDDING_CAMERA_POSITION, WEDDING_CAMERA_ZOOM } from "./wedding-camera-settings";
@@ -37,9 +38,10 @@ function SceneLighting() {
 
 type WeddingSceneProps = {
   numberOfGuests: number;
+  viewId: ViewId;
 };
 
-export function WeddingScene({ numberOfGuests }: WeddingSceneProps) {
+export function WeddingScene({ numberOfGuests, viewId }: WeddingSceneProps) {
   const {
     cameraTarget,
     effects,
@@ -82,6 +84,7 @@ export function WeddingScene({ numberOfGuests }: WeddingSceneProps) {
         {cameraTarget && (
           <WeddingCameraControls
             guiContainerRef={guiContainerRef}
+            viewId={viewId}
             onEffectsChange={updateEffects}
           />
         )}

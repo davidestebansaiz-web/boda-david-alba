@@ -1,25 +1,11 @@
-import { WeddingIntro } from "../components/molecules/wedding-intro";
-import { WeddingInformation } from "../components/molecules/wedding-information";
-// import { Hero } from "../components/molecules/hero";
-// import { RsvpByToken } from "../components/organisms/rsvp-by-token";
-import { WeddingScene } from "../components/organisms/wedding-scene";
-import { AppShell } from "./styles";
-// import { ExistingSections } from "./styles";
+import { ViewNavigationProvider } from "../uses/view-navigation-provider";
+import { AppStage } from "./app-stage";
 
-// Sustituir por el valor del endpoint cuando esté disponible.
-const numberOfGuests = 12;
-
+// El anterior flujo de asistencia por token (Hero + RsvpByToken) queda desactivado temporalmente.
 export default function App() {
   return (
-    <AppShell>
-      <WeddingIntro />
-      <WeddingScene numberOfGuests={numberOfGuests} />
-      <WeddingInformation />
-      {/* El anterior flujo de asistencia por token queda desactivado temporalmente.
-      <ExistingSections>
-        <Hero />
-        <RsvpByToken />
-      </ExistingSections> */}
-    </AppShell>
+    <ViewNavigationProvider>
+      <AppStage />
+    </ViewNavigationProvider>
   );
 }

@@ -1,21 +1,31 @@
 import { type ChatOption } from "../../molecules/chat-list";
 import { Character } from "../character";
-import { ChatListStyled, WeddingChatsSection } from "./styles";
+import { ChatListStyled, WeddingChatsSection, WelcomePill } from "./styles";
 
-const currentConversations: ChatOption[] = [
+const conversations: ChatOption[] = [
   {
-    id: "welcome",
-    title: "Chat 1",
+    id: "chat-1",
+    title: "David",
     children: <p>Content for Chat 1</p>,
     avatar: <Character facing="right" />,
   },
-];
-
-const invertedConversations: ChatOption[] = [
   {
-    id: "welcome-inverted",
-    title: "Chat 2",
+    id: "chat-2",
+    title: "Alba",
     children: <p>Content for Chat 2</p>,
+    avatar: <Character facing="left" model="personaje2" />,
+    invert: true,
+  },
+  {
+    id: "chat-3",
+    title: "David",
+    children: <p>Content for Chat 3</p>,
+    avatar: <Character facing="right" />,
+  },
+  {
+    id: "chat-4",
+    title: "Alba",
+    children: <p>Content for Chat 4</p>,
     avatar: <Character facing="left" model="personaje2" />,
     invert: true,
   },
@@ -23,9 +33,9 @@ const invertedConversations: ChatOption[] = [
 
 export function WeddingChats() {
   return (
-    <WeddingChatsSection aria-label="Mensajes de la boda">
-      <ChatListStyled options={currentConversations} />
-      <ChatListStyled options={invertedConversations} />
+    <WeddingChatsSection aria-labelledby="welcome-title">
+      <WelcomePill id="welcome-title">Qué alegría compartir este día contigo</WelcomePill>
+      <ChatListStyled options={conversations} />
     </WeddingChatsSection>
   );
 }

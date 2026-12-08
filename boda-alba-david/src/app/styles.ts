@@ -1,9 +1,16 @@
 import styled from "styled-components";
 
-export const AppShell = styled.main`
-  min-height: 100vh;
+import azulejoUrl from "../assets/patterns/azulejo-soft.png";
 
-  section {
-    background: #ffffff7d;
-  }
+/** Escenario fijo: patrón de azulejo detrás y capas apiladas por `ViewStage`. */
+export const AppShell = styled.main`
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+  background-color: var(--color-cream);
+  background-image: url(${azulejoUrl});
+  background-size: 170px 170px;
+  background-repeat: repeat;
 `;

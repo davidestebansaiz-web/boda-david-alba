@@ -12,6 +12,23 @@ export const GlobalStyle = createGlobalStyle`
   }
 
   :root {
+    /* Paleta del diseño (tablero "Paleta") */
+    --color-orange: #ffa500;
+    --color-orange-border: #f59300;
+    --color-blue: #2563a8;
+    --color-blue-soft: #dce8f6;
+    --color-brown: #3b2415;
+    --color-brown-text: #5a3a28;
+    --color-cream: #faf7ee;
+    --color-panel: rgba(250, 246, 238, 0.95);
+    --color-chip: #fbe3d4;
+    --color-chip-text: #8a4a2d;
+    --color-heart: #e63946;
+    --color-white: #ffffff;
+    --color-shadow: rgba(75, 44, 29, 0.18);
+    --font-heading: "Fraunces", "Iowan Old Style", "Palatino Linotype", serif;
+    --font-script: "Satisfy", cursive;
+
     font-family: "Source Sans 3", "Trebuchet MS", "Gill Sans", sans-serif;
     line-height: 1.5;
     font-weight: 400;
@@ -19,23 +36,25 @@ export const GlobalStyle = createGlobalStyle`
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: white;
+    background-color: var(--color-cream);
   }
 
   * {
     box-sizing: border-box;
   }
 
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   body {
     margin: 0;
     min-width: 320px;
-    min-height: 100vh;
-    color: #2f2620;
-    overflow-x: hidden;
-  }
-
-  #root {
-    min-height: 100vh;
+    color: var(--color-brown);
   }
 
   button,

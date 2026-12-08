@@ -1,12 +1,13 @@
-import { IntroSection, IntroSubtitle, IntroTitle } from "./styles";
+import { IntroConnector, IntroEyebrow, IntroSection, IntroSubtitle, IntroTitle } from "./styles";
 
 export function WeddingIntro() {
   return (
     <IntroSection aria-labelledby="wedding-title">
-      <IntroTitle id="wedding-title">Boda Alba y David</IntroTitle>
-      <IntroSubtitle>
-        ¡Nos casamos! y estamos deseando que lo podamos celebrar juntos
-      </IntroSubtitle>
+      <IntroEyebrow>¡Nos casamos!</IntroEyebrow>
+      <IntroTitle id="wedding-title">
+        Alba <IntroConnector>y</IntroConnector> David
+      </IntroTitle>
+      <IntroSubtitle>Estamos deseando que lo podamos celebrar juntos</IntroSubtitle>
     </IntroSection>
   );
 }

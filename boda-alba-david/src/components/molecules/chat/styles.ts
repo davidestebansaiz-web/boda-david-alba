@@ -3,68 +3,71 @@ import styled from "styled-components";
 export const ChatContainer = styled.article<{ $invert: boolean }>`
   display: flex;
   flex-direction: ${({ $invert }) => ($invert ? "row-reverse" : "row")};
-  gap: 10px;
-  padding: 20px;
+  align-items: center;
+  gap: 1rem;
+`;
+
+export const Avatar = styled.div`
+  flex: none;
+  width: 5.25rem;
+  height: 5.25rem;
+  overflow: hidden;
+  background: var(--color-orange);
+  border-radius: 50%;
+
+  > section {
+    width: 100%;
+    height: 100%;
+  }
 
   @media (max-width: 640px) {
-    flex-direction: column;
-    align-items: center;
+    width: 4.125rem;
+    height: 4.125rem;
   }
 `;
 
-export const MessageBubble = styled.div<{ $invert: boolean }>`
+export const Bubble = styled.div<{ $invert: boolean }>`
   position: relative;
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 20px;
+  flex: 1;
+  min-width: 0;
+  padding: 1.15rem 1.5rem 0.9rem;
+  color: var(--color-brown);
+  background: var(--color-panel);
+  border: 2px solid var(--color-orange-border);
   border-radius: 20px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  background-color: orange;
-  color: white;
-  &:after {
-    content: "";
-    position: absolute;
-    width: 0;
-    height: 0;
-    border-style: solid;
-    border-width: 19px;
-    border-color: ${({ $invert }) => $invert ? "transparent transparent transparent orange" : "transparent orange transparent transparent"};
-    ${({ $invert }) => $invert ? "right: -32px;" : "left: -32px;"};
-    top: 24px;
-  }
+  box-shadow: 0 6px 14px var(--color-shadow);
+  pointer-events: auto;
 
   @media (max-width: 640px) {
-    width: 100%;
-    box-sizing: border-box;
-
-    &:after {
-      top: -38px;
-      left: calc(50% - 19px);
-      right: auto;
-      border-color: transparent transparent orange transparent;
-    }
+    padding: 1.1rem 1.2rem 0.8rem;
   }
 `;
 
-const AlignedContent = styled.div<{ $invert: boolean }>`
-  text-align: ${({ $invert }) => ($invert ? "right" : "left")};
-`;
+export const Title = styled.span<{ $invert: boolean }>`
+  position: absolute;
+  top: -0.85rem;
+  ${({ $invert }) => ($invert ? "right" : "left")}: 1.4rem;
+  padding: 0.05rem 0.9rem;
+  color: var(--color-brown);
+  background: var(--color-cream);
+  border: 2px solid var(--color-orange-border);
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
 
-export const Avatar = styled(AlignedContent)`
   @media (max-width: 640px) {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    text-align: center;
+    background: ${({ $invert }) => ($invert ? "var(--color-blue-soft)" : "var(--color-orange)")};
+    border-color: ${({ $invert }) => ($invert ? "var(--color-blue)" : "var(--color-orange-border)")};
   }
 `;
 
-export const Title = styled(AlignedContent)`
-  font-size: 29px;
-`;
+export const Content = styled.div`
+  font-size: 1.1rem;
+  line-height: 1.4;
 
-export const Content = styled(AlignedContent)`
-  font-size: 18px;
+  p {
+    margin: 0;
+  }
 `;

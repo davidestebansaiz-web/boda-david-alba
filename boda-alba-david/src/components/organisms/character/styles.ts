@@ -22,7 +22,7 @@ export const LoadingMessage = styled.p<{ $isLoaded: boolean }>`
   inset: 50% auto auto 50%;
   z-index: 1;
   margin: 0;
-  color: #604b3c;
+  color: var(--color-brown-text);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;

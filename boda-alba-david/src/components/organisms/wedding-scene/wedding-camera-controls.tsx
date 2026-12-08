@@ -13,11 +13,14 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 import { DEFAULT_SCENE_EFFECTS, type SceneEffectsSettings } from "../three-scene/scene-types";
+import { computeViewportScale } from "../../../uses/viewport-scale";
+import type { ViewId } from "../../../uses/views";
 import {
+  VIEW_CAMERA_PRESETS,
   WEDDING_CAMERA_POSITION,
   WEDDING_CAMERA_TARGET,
-  WEDDING_MOBILE_CAMERA_ZOOM,
   WEDDING_CAMERA_ZOOM,
+  type ViewCameraPreset,
 } from "./wedding-camera-settings";
 
 const INITIAL_CAMERA_POSITION = new Vector3(...WEDDING_CAMERA_POSITION);
@@ -28,9 +31,17 @@ const INITIAL_CAMERA_SPHERICAL = new Spherical().setFromVector3(
 const MAX_HORIZONTAL_ROTATION = MathUtils.degToRad(2.5);
 const MAX_VERTICAL_ROTATION = MathUtils.degToRad(1.5);
 const POINTER_SMOOTHING = 5;
+const VIEW_DAMPING = 4;
+const MOBILE_MAX_WIDTH = 640;
+
+function presetFor(viewId: ViewId, width: number): ViewCameraPreset {
+  const presets = VIEW_CAMERA_PRESETS[viewId];
+  return width <= MOBILE_MAX_WIDTH ? presets.mobile : presets.desktop;
+}
 
 type WeddingCameraControlsProps = {
   guiContainerRef: RefObject<HTMLDivElement | null>;
+  viewId: ViewId;
   onEffectsChange: (changes: Partial<SceneEffectsSettings>) => void;
 };
 
@@ -136,6 +147,24 @@ function addCameraReadouts(
   target.close();
 }
 
+function addViewPresetControls(gui: GUI): void {
+  const folder = gui.addFolder("Encuadre por vista (zoom y punto de mira)");
+  (Object.keys(VIEW_CAMERA_PRESETS) as ViewId[]).forEach((viewId) => {
+    const viewFolder = folder.addFolder(viewId);
+    (["desktop", "mobile"] as const).forEach((device) => {
+      const preset = VIEW_CAMERA_PRESETS[viewId][device];
+      const deviceFolder = viewFolder.addFolder(device);
+      deviceFolder.add(preset, "zoom", 50, 2000, 1).name("Zoom");
+      (["X", "Y", "Z"] as const).forEach((label, axis) => {
+        deviceFolder.add(preset.target as unknown as Record<string, number>, String(axis), -10, 10, 0.01).name(label);
+      });
+      deviceFolder.close();
+    });
+    viewFolder.close();
+  });
+  folder.close();
+}
+
 function resetCamera(
   camera: OrthographicCamera | PerspectiveCamera,
   controls: OrbitControls,
@@ -162,8 +191,7 @@ function createCameraGui(
     gui.add(camera, "fov", 20, 80, 1).name("Campo de visión")
       .onChange(() => camera.updateProjectionMatrix());
   } else {
-    gui.add(camera, "zoom", 50, 1000, 1).name("Zoom ortográfico").listen()
-      .onChange(() => camera.updateProjectionMatrix());
+    addViewPresetControls(gui);
   }
 
   gui.onChange(() => controls.update());
@@ -186,6 +214,7 @@ function createCameraGui(
 
 export function WeddingCameraControls({
   guiContainerRef,
+  viewId,
   onEffectsChange,
 }: WeddingCameraControlsProps) {
   const { camera, gl, size } = useThree();
@@ -194,13 +223,21 @@ export function WeddingCameraControls({
   const pointerPositionRef = useRef(new Vector2());
   const cameraSphericalRef = useRef(new Spherical());
   const cameraOffsetRef = useRef(new Vector3());
+  const presetTargetRef = useRef(new Vector3());
+  const currentTargetRef = useRef(new Vector3(...WEDDING_CAMERA_TARGET));
+  const hasSnappedRef = useRef(false);
+  const viewIdRef = useRef(viewId);
+
+  useEffect(() => {
+    viewIdRef.current = viewId;
+  }, [viewId]);
 
   useEffect(() => {
     if (!(camera instanceof OrthographicCamera || camera instanceof PerspectiveCamera)) return;
 
     const controls = new OrbitControls(camera, gl.domElement);
-    // OrbitControls fuerza `touch-action: none`; restauramos el desplazamiento vertical de la página.
-    if (controls.domElement) controls.domElement.style.touchAction = "pan-y";
+    // La navegación táctil entre vistas la gestiona el escenario: el canvas no desplaza nada.
+    if (controls.domElement) controls.domElement.style.touchAction = "none";
     configureOrbitControls(controls);
     controlsRef.current = controls;
     const handlePointerMove = (event: PointerEvent) => {
@@ -217,7 +254,7 @@ export function WeddingCameraControls({
     gl.domElement.addEventListener("pointermove", handlePointerMove);
     gl.domElement.addEventListener("pointerleave", resetPointer);
     gl.domElement.addEventListener("contextmenu", preventContextMenu);
-    const gui = import.meta.env.DEV
+    const gui = import.meta.env.DEV && new URLSearchParams(window.location.search).has("gui")
       ? createCameraGui(
         guiContainerRef.current,
         camera,
@@ -235,27 +272,40 @@ export function WeddingCameraControls({
     };
   }, [camera, gl.domElement, guiContainerRef, onEffectsChange]);
 
-  useEffect(() => {
-    const controls = controlsRef.current;
-    if (!(controls?.object instanceof OrthographicCamera)) return;
-
-    controls.object.zoom = size.width <= 640 ? WEDDING_MOBILE_CAMERA_ZOOM : WEDDING_CAMERA_ZOOM;
-    controls.object.updateProjectionMatrix();
-  }, [size.width]);
-
   useFrame((_, delta) => {
     const controls = controlsRef.current;
     if (!controls) return;
 
+    const isHome = viewIdRef.current === "inicio";
+    if (!isHome) pointerTargetRef.current.set(0, 0);
     const smoothing = 1 - Math.exp(-POINTER_SMOOTHING * delta);
     const pointer = pointerPositionRef.current.lerp(pointerTargetRef.current, smoothing);
+
+    // Zoom y punto de mira se acercan (amortiguados) al encuadre de la vista activa.
+    const preset = presetFor(viewIdRef.current, size.width);
+    const viewSmoothing = hasSnappedRef.current ? 1 - Math.exp(-VIEW_DAMPING * delta) : 1;
+    hasSnappedRef.current = true;
+    const target = currentTargetRef.current.lerp(
+      presetTargetRef.current.set(...preset.target),
+      viewSmoothing,
+    );
+    if (controls.object instanceof OrthographicCamera) {
+      const camera = controls.object;
+      camera.zoom = MathUtils.lerp(
+        camera.zoom,
+        preset.zoom * computeViewportScale(size.width, size.height),
+        viewSmoothing,
+      );
+      camera.updateProjectionMatrix();
+    }
+    controls.target.copy(target);
     const spherical = cameraSphericalRef.current.copy(INITIAL_CAMERA_SPHERICAL);
     spherical.theta -= pointer.x * MAX_HORIZONTAL_ROTATION;
     spherical.phi += pointer.y * MAX_VERTICAL_ROTATION;
 
     controls.object.position
       .copy(cameraOffsetRef.current.setFromSpherical(spherical))
-      .add(INITIAL_CAMERA_TARGET);
+      .add(target);
     controls.update();
   });
   return null;
