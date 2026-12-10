@@ -1,5 +1,12 @@
 import { useEffect, type RefObject } from "react";
 
+import {
+  createStageNudge,
+  NUDGE_RELEASE_MS,
+  rubberBand,
+  TOUCH_NUDGE_MAX_PX,
+  WHEEL_NUDGE_MAX_PX,
+} from "./stage-nudge";
 import { createWheelGesture } from "./wheel-gesture";
 import { VIEW_LOCK_MS } from "./views";
 
@@ -48,6 +55,21 @@ export function useStageInput(
 
     const go = (direction: 1 | -1) => (direction > 0 ? next() : prev());
     const wheel = createWheelGesture(VIEW_LOCK_MS);
+    const nudge = createStageNudge(stage);
+
+    // Respuesta visual al scroll: las vistas ceden unos píxeles y vuelven si el gesto no se completa.
+    let wheelNudgeAcc = 0;
+    let wheelNudgeLast = Number.NEGATIVE_INFINITY;
+    let wheelNudgeLockedUntil = 0;
+    let releaseTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const scheduleRelease = () => {
+      clearTimeout(releaseTimer);
+      releaseTimer = setTimeout(() => {
+        wheelNudgeAcc = 0;
+        nudge.release();
+      }, NUDGE_RELEASE_MS);
+    };
 
     const handleWheel = (event: WheelEvent) => {
       if (isIgnored(event.target)) return;
@@ -58,7 +80,24 @@ export function useStageInput(
       event.preventDefault();
       if (event.deltaY === 0) return;
       const result = wheel.handle(event.deltaY, event.timeStamp);
-      if (result !== 0) go(result);
+      if (result !== 0) {
+        clearTimeout(releaseTimer);
+        wheelNudgeAcc = 0;
+        wheelNudgeLockedUntil = event.timeStamp + VIEW_LOCK_MS;
+        nudge.release();
+        go(result);
+        return;
+      }
+      // Durante la animación y la inercia posterior no se empuja nada.
+      if (event.timeStamp < wheelNudgeLockedUntil) {
+        wheelNudgeLockedUntil = Math.max(wheelNudgeLockedUntil, event.timeStamp + 150);
+        return;
+      }
+      if (event.timeStamp - wheelNudgeLast > 200) wheelNudgeAcc = 0;
+      wheelNudgeLast = event.timeStamp;
+      wheelNudgeAcc += event.deltaY;
+      nudge.set(-rubberBand(wheelNudgeAcc, WHEEL_NUDGE_MAX_PX, 60));
+      scheduleRelease();
     };
 
     let touchStartY: number | null = null;
@@ -78,6 +117,7 @@ export function useStageInput(
     };
 
     const handleTouchEnd = (event: TouchEvent) => {
+      nudge.release();
       if (touchStartY === null) return;
       const deltaY = touchStartY - event.changedTouches[0].clientY;
       touchStartY = null;
@@ -93,6 +133,10 @@ export function useStageInput(
 
     const handleTouchMove = (event: TouchEvent) => {
       if (event.cancelable && !scrollableAncestor(event.target)) event.preventDefault();
+      if (touchStartY === null || event.touches.length !== 1) return;
+      const deltaY = touchStartY - event.touches[0].clientY;
+      if (touchScrollable && (deltaY > 0 ? canScrollDownAtStart : canScrollUpAtStart)) return;
+      nudge.set(-rubberBand(deltaY, TOUCH_NUDGE_MAX_PX, 90));
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -124,12 +168,16 @@ export function useStageInput(
     stage.addEventListener("touchstart", handleTouchStart, { passive: true });
     stage.addEventListener("touchmove", handleTouchMove, { passive: false });
     stage.addEventListener("touchend", handleTouchEnd, { passive: true });
+    stage.addEventListener("touchcancel", handleTouchEnd, { passive: true });
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       stage.removeEventListener("wheel", handleWheel);
       stage.removeEventListener("touchstart", handleTouchStart);
       stage.removeEventListener("touchmove", handleTouchMove);
       stage.removeEventListener("touchend", handleTouchEnd);
+      stage.removeEventListener("touchcancel", handleTouchEnd);
+      clearTimeout(releaseTimer);
+      nudge.release();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [stageRef, next, prev]);

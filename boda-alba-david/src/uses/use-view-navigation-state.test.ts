@@ -104,7 +104,7 @@ describe("createWheelGesture", () => {
   it("dispara al superar el umbral y bloquea durante la animación", () => {
     const wheel = createWheelGesture(700);
     expect(wheel.handle(20, 0)).toBe(0);
-    expect(wheel.handle(30, 20)).toBe(1);
+    expect(wheel.handle(60, 20)).toBe(1);
     expect(wheel.handle(100, 100)).toBe(0);
     expect(wheel.handle(100, 600)).toBe(0);
   });

@@ -1,4 +1,4 @@
-export const WHEEL_THRESHOLD = 40;
+export const WHEEL_THRESHOLD = 70;
 export const WHEEL_ACCUMULATION_RESET_MS = 200;
 export const WHEEL_QUIET_MS = 150;
 

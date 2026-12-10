@@ -21,6 +21,17 @@ export const ViewLayer = styled.div`
   inset: 0;
   z-index: 3;
   pointer-events: none;
+  /* Respuesta al scroll: lo fija useStageInput en el escenario (--view-nudge). */
+  translate: 0 var(--view-nudge, 0px);
+  transition: translate 320ms cubic-bezier(0.22, 1.2, 0.36, 1);
+
+  [data-nudge-live] > & {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    translate: none;
+  }
 `;
 
 type ViewSlotProps = {
