@@ -6,10 +6,10 @@ import { BottomMenu } from ".";
 afterEach(cleanup);
 
 describe("BottomMenu", () => {
-  it("muestra las cuatro entradas como botones", () => {
+  it("muestra las cinco entradas como botones", () => {
     render(<BottomMenu activeIndex={0} onSelect={vi.fn()} />);
     const labels = screen.getAllByRole("button").map((button) => button.textContent);
-    expect(labels).toEqual(["Mensajes", "Horarios", "Asistencia", "Banda sonora"]);
+    expect(labels).toEqual(["Mensajes", "Horarios", "Cómo llegar", "Asistencia", "Banda sonora"]);
   });
 
   it("no marca ninguna entrada en Inicio", () => {

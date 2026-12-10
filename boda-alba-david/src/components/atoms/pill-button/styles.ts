@@ -44,3 +44,7 @@ export const PillButtonBadge = styled.span`
   font-size: 1rem;
   font-weight: 600;
 `;
+
+export const PillLinkElement = styled(PillButtonElement).attrs({ as: "a" })`
+  text-decoration: none;
+`;

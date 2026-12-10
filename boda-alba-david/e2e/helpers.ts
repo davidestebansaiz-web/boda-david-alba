@@ -3,8 +3,8 @@ import { test as base, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 
-export const VIEW_IDS = ["inicio", "mensajes", "horarios", "asistencia", "banda-sonora"] as const;
-export const VIEW_LABELS = ["Inicio", "Mensajes", "Horarios", "Asistencia", "Banda sonora"];
+export const VIEW_IDS = ["inicio", "mensajes", "horarios", "como-llegar", "asistencia", "banda-sonora"] as const;
+export const VIEW_LABELS = ["Inicio", "Mensajes", "Horarios", "Cómo llegar", "Asistencia", "Banda sonora"];
 export const SCENE_SELECTOR = 'section[aria-label="Escena 3D de la boda"]';
 
 /**

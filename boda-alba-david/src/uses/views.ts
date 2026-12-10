@@ -2,6 +2,7 @@ export const VIEWS = [
   { id: "inicio", label: "Inicio", overlay: 0 },
   { id: "mensajes", label: "Mensajes", overlay: 0.22 },
   { id: "horarios", label: "Horarios", overlay: 0.5 },
+  { id: "como-llegar", label: "Cómo llegar", overlay: 0.5 },
   { id: "asistencia", label: "Asistencia", overlay: 0.45 },
   { id: "banda-sonora", label: "Banda sonora", overlay: 0.5 },
 ] as const;

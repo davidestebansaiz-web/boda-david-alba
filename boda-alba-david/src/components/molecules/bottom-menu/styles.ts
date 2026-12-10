@@ -19,7 +19,8 @@ export const MenuNav = styled.nav`
   @media (max-width: 640px) {
     bottom: 0.875rem;
     width: calc(100% - 1.75rem);
-    padding: 0.5rem 0.7rem;
+    gap: 0.2rem;
+    padding: 0.5rem 0.55rem;
     border-radius: 16px;
   }
 `;
@@ -46,6 +47,7 @@ export const MenuButton = styled.button<{ $active: boolean }>`
   }
 
   @media (max-width: 640px) {
-    font-size: 0.82rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
   }
 `;

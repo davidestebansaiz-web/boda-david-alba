@@ -7,7 +7,7 @@ export function WeddingIntro() {
       <IntroTitle id="wedding-title">
         Alba <IntroConnector>y</IntroConnector> David
       </IntroTitle>
-      <IntroSubtitle>Estamos deseando que lo podamos celebrar juntos</IntroSubtitle>
+      <IntroSubtitle>Estamos deseando que lo podamos celebrar juntos.</IntroSubtitle>
     </IntroSection>
   );
 }

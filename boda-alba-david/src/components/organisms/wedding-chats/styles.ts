@@ -40,3 +40,12 @@ export const WelcomePill = styled.h2`
 `;
 
 export const ChatListStyled = styled(ChatList)``;
+
+export const ChatLink = styled.a`
+  color: var(--color-blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-orange);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+`;

@@ -1,31 +1,37 @@
 import { type ChatOption } from "../../molecules/chat-list";
 import { Character } from "../character";
-import { ChatListStyled, WeddingChatsSection, WelcomePill } from "./styles";
+import { ChatLink, ChatListStyled, WeddingChatsSection, WelcomePill } from "./styles";
 
 const conversations: ChatOption[] = [
   {
     id: "chat-1",
     title: "David",
-    children: <p>Content for Chat 1</p>,
+    children: <p>¡Hola! Bienvenidos a la web de esta, nuestra boda.</p>,
     avatar: <Character facing="right" />,
   },
   {
     id: "chat-2",
     title: "Alba",
-    children: <p>Content for Chat 2</p>,
+    children: <p>
+        Se celebrará el día 12/06/2027 en «
+        <ChatLink href="https://maps.app.goo.gl/sPcgzsREsYXuoBtGA" rel="noopener noreferrer" target="_blank">
+          La barraca del Palmar
+        </ChatLink>
+        »
+      </p>,
     avatar: <Character facing="left" model="personaje2" />,
     invert: true,
   },
   {
     id: "chat-3",
     title: "David",
-    children: <p>Content for Chat 3</p>,
+    children: <p>Ya sé que no esperabais que yo me casara</p>,
     avatar: <Character facing="right" />,
   },
   {
     id: "chat-4",
     title: "Alba",
-    children: <p>Content for Chat 4</p>,
+    children: <p>A mi no me mires, que me lo has pedido tú sin coacciones</p>,
     avatar: <Character facing="left" model="personaje2" />,
     invert: true,
   },

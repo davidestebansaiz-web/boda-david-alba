@@ -20,6 +20,7 @@ describe("views", () => {
       "inicio",
       "mensajes",
       "horarios",
+      "como-llegar",
       "asistencia",
       "banda-sonora",
     ]);
@@ -73,7 +74,7 @@ describe("useViewNavigationState", () => {
     const { result } = renderHook(() => useViewNavigationState(700));
     act(() => void result.current.next());
     act(() => void result.current.goTo("banda-sonora"));
-    expect(result.current.activeIndex).toBe(4);
+    expect(result.current.activeIndex).toBe(5);
     expect(result.current.previousIndex).toBe(1);
   });
 
@@ -89,7 +90,7 @@ describe("useViewNavigationState", () => {
   it("arranca en la vista indicada por el hash y reacciona a hashchange", () => {
     window.history.replaceState(null, "", "/#asistencia");
     const { result } = renderHook(() => useViewNavigationState(10));
-    expect(result.current.activeIndex).toBe(3);
+    expect(result.current.activeIndex).toBe(4);
 
     act(() => {
       window.history.replaceState(null, "", "/#mensajes");

@@ -5,7 +5,7 @@ const fam = (page: Page, selector: string) =>
   page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily);
 
 async function visit(page: Page, i: number) {
-  if (i > 0) { await page.getByRole("button", { name: ["", "Mensajes", "Horarios", "Asistencia", "Banda sonora"][i], exact: true }).click(); await expectActive(page, i); await settle(page); }
+  if (i > 0) { await page.getByRole("button", { name: ["", "Mensajes", "Horarios", "Cómo llegar", "Asistencia", "Banda sonora"][i], exact: true }).click(); await expectActive(page, i); await settle(page); }
 }
 
 test.describe("Fonts", () => {
@@ -16,7 +16,7 @@ test.describe("Fonts", () => {
 
     // Inicio: todos los h1/h2/h3 y spans visibles, informe de familias
     const report: Record<string, string[]> = {};
-    for (let i = 0; i <= 4; i++) {
+    for (let i = 0; i <= 5; i++) {
       await visit(page, i);
       const rows = await page.evaluate(() => {
         const out: string[] = [];

@@ -15,6 +15,7 @@ export const GlobalStyle = createGlobalStyle`
     /* Paleta del diseño (tablero "Paleta") */
     --color-orange: #ffa500;
     --color-orange-border: #f59300;
+    --color-orange-soft: #f5c98a;
     --color-blue: #2563a8;
     --color-blue-soft: #dce8f6;
     --color-brown: #3b2415;

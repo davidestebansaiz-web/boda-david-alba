@@ -23,7 +23,7 @@ test.describe("Scroll moves between views", () => {
 
   test("a new wheel gesture after the lock advances again", async ({ page }) => {
     await openApp(page);
-    for (let i = 1; i <= 4; i++) {
+    for (let i = 1; i <= 5; i++) {
       await wheel(page, 100);
       await expectActive(page, i);
       await settle(page);
@@ -62,7 +62,7 @@ test.describe("Scroll moves between views", () => {
     await page.keyboard.press("ArrowUp");
     await page.waitForTimeout(500);
     await expectActive(page, 0);
-    for (let i = 1; i <= 4; i++) {
+    for (let i = 1; i <= 5; i++) {
       await key(page, "ArrowDown");
       await expectActive(page, i);
       await settle(page);
@@ -70,7 +70,7 @@ test.describe("Scroll moves between views", () => {
     await wheel(page, 100);
     await page.keyboard.press("PageDown");
     await page.waitForTimeout(500);
-    await expectActive(page, 4);
+    await expectActive(page, 5);
     const scroll = await page.evaluate(() => [window.scrollY, document.documentElement.scrollTop, document.body.scrollHeight - window.innerHeight]);
     expect(scroll[0]).toBe(0);
     expect(scroll[1]).toBe(0);
@@ -108,9 +108,9 @@ test.describe("Fixed bottom menu", () => {
     await expect(menu).toBeVisible();
     await expect(menu.locator("[aria-current]")).toHaveCount(0);
     const names = await menu.getByRole("button").allTextContents();
-    expect(names.map((n) => n.trim())).toEqual(["Mensajes", "Horarios", "Asistencia", "Banda sonora"]);
+    expect(names.map((n) => n.trim())).toEqual(["Mensajes", "Horarios", "Cómo llegar", "Asistencia", "Banda sonora"]);
     const vp = page.viewportSize()!;
-    for (let i = 0; i <= 4; i++) {
+    for (let i = 0; i <= 5; i++) {
       if (i > 0) { await key(page, "ArrowDown"); await expectActive(page, i); await settle(page); }
       const box = (await menu.boundingBox())!;
       expect(box.y + box.height).toBeGreaterThan(vp.height - 60);
@@ -123,7 +123,7 @@ test.describe("Fixed bottom menu", () => {
   test("active entry highlighted with aria-current", async ({ page }) => {
     await openApp(page);
     const menu = page.getByTestId("bottom-menu");
-    for (let i = 1; i <= 4; i++) {
+    for (let i = 1; i <= 5; i++) {
       await key(page, "ArrowDown");
       await expectActive(page, i);
       await settle(page);
@@ -141,7 +141,7 @@ test.describe("Fixed bottom menu", () => {
       new MutationObserver(() => seen.push(status.textContent ?? "")).observe(status, { childList: true, subtree: true, characterData: true });
     });
     await page.getByRole("button", { name: "Banda sonora", exact: true }).click();
-    await expectActive(page, 4);
+    await expectActive(page, 5);
     await page.waitForTimeout(800);
     const seen = await page.evaluate(() => (window as unknown as { __seen: string[] }).__seen);
     expect(seen.join("|")).not.toMatch(/Mensajes|Horarios|Asistencia/);

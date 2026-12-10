@@ -30,6 +30,10 @@ export const VIEW_CAMERA_PRESETS: ViewCameraPresets = {
     desktop: { zoom: 450, target: [-0.12, -1.01, -0.5] },
     mobile: { zoom: 250, target: [0.02, -1.55, -0.21] },
   },
+  "como-llegar": {
+    desktop: { zoom: 450, target: [-0.12, -1.01, -0.5] },
+    mobile: { zoom: 250, target: [0.02, -1.55, -0.21] },
+  },
   asistencia: {
     desktop: { zoom: 420, target: [0.75, -1.34, -1.15] },
     mobile: { zoom: 240, target: [0.74, -2.05, -0.54] },

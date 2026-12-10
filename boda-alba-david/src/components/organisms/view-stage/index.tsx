@@ -7,6 +7,7 @@ import { ProgressIndicator } from "../../molecules/progress-indicator";
 import { TopPill } from "../../molecules/top-pill";
 import { WeddingAttendance } from "../../molecules/wedding-attendance";
 import { WeddingIntro } from "../../molecules/wedding-intro";
+import { WeddingTravel } from "../../molecules/wedding-travel";
 import { WeddingSchedule } from "../../molecules/wedding-schedule";
 import { WeddingSoundtrack } from "../../molecules/wedding-soundtrack";
 import { WeddingChats } from "../wedding-chats";
@@ -17,6 +18,7 @@ const VIEW_CONTENT: Record<ViewId, () => ReactNode> = {
   inicio: () => <WeddingIntro />,
   mensajes: () => <WeddingChats />,
   horarios: () => <WeddingSchedule />,
+  "como-llegar": () => <WeddingTravel />,
   asistencia: () => <WeddingAttendance />,
   "banda-sonora": () => <WeddingSoundtrack />,
 };
