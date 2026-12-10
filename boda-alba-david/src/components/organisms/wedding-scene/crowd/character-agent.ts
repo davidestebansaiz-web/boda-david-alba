@@ -12,6 +12,8 @@ export type CharacterAgentOptions = {
   minSpeed: number;
   maxSpeed: number;
   lookAheadDistance: number;
+  /** Altura máxima de cada saltito, en unidades del mundo. */
+  hopHeight?: number;
   random?: RandomSource;
 };
 
@@ -27,6 +29,8 @@ export class CharacterAgent {
   readonly position: Vector3;
   readonly speed: number;
   directionAngle: number;
+  /** Elevación actual sobre el suelo por el saltito (0 en el suelo). */
+  hopOffset = 0;
 
   private readonly candidate = new Vector3();
   private readonly direction = new Vector3();
@@ -34,6 +38,9 @@ export class CharacterAgent {
   private readonly random: RandomSource;
   private readonly lookAheadDistance: number;
   private readonly turnSpeed: number;
+  private readonly hopHeight: number;
+  private readonly hopRate: number;
+  private hopPhase = 0;
   private edgeTurnCooldown = 0;
   private pauseRemaining = 0;
   private targetDirectionAngle: number;
@@ -44,6 +51,9 @@ export class CharacterAgent {
     this.random = options.random ?? Math.random;
     this.speed = randomBetween(this.random, options.minSpeed, options.maxSpeed);
     this.lookAheadDistance = options.lookAheadDistance;
+    this.hopHeight = options.hopHeight ?? 0;
+    this.hopRate = randomBetween(this.random, 5.5, 7);
+    this.hopPhase = randomBetween(this.random, 0, Math.PI);
     this.turnSpeed = randomBetween(this.random, 2.5, 4);
     this.directionAngle = randomBetween(this.random, -Math.PI, Math.PI);
     this.targetDirectionAngle = this.directionAngle;
@@ -61,9 +71,15 @@ export class CharacterAgent {
 
     this.turnTowardsTarget(safeDelta);
 
+    const moving = this.move(safeDelta, navigationArea);
+    this.updateHop(safeDelta, moving);
+  }
+
+  /** Avanza solo mientras está en el aire: el desplazamiento se hace a saltitos. Devuelve si intenta moverse. */
+  private move(safeDelta: number, navigationArea: NavigationArea): boolean {
     if (this.pauseRemaining > 0) {
       this.pauseRemaining -= safeDelta;
-      return;
+      return false;
     }
 
     this.direction.set(Math.sin(this.directionAngle), 0, Math.cos(this.directionAngle));
@@ -71,10 +87,14 @@ export class CharacterAgent {
 
     if (!navigationArea.isWalkable(this.candidate)) {
       this.steerAwayFromEdge(navigationArea);
-      return;
+      return false;
     }
 
-    this.candidate.copy(this.position).addScaledVector(this.direction, this.speed * safeDelta);
+    // |sin| · π/2 tiene media 1: la velocidad media se mantiene, pero concentrada en el vuelo.
+    const airborneFactor = Math.abs(Math.sin(this.hopPhase)) * (Math.PI / 2);
+    this.candidate
+      .copy(this.position)
+      .addScaledVector(this.direction, this.speed * airborneFactor * safeDelta);
     const nextSurfacePoint = navigationArea.getSurfacePoint(this.candidate, this.surfacePoint);
 
     if (nextSurfacePoint) {
@@ -82,6 +102,21 @@ export class CharacterAgent {
     } else {
       this.steerAwayFromEdge(navigationArea);
     }
+    return true;
+  }
+
+  private updateHop(delta: number, moving: boolean): void {
+    if (this.hopHeight === 0) return;
+    const nextPhase = this.hopPhase + this.hopRate * delta;
+    if (moving) {
+      this.hopPhase = nextPhase;
+    } else if (Math.floor(nextPhase / Math.PI) > Math.floor(this.hopPhase / Math.PI)) {
+      // Termina el salto en curso y se queda quieto en el suelo.
+      this.hopPhase = Math.ceil(this.hopPhase / Math.PI) * Math.PI;
+    } else if (Math.abs(Math.sin(this.hopPhase)) > 1e-6) {
+      this.hopPhase = nextPhase;
+    }
+    this.hopOffset = Math.abs(Math.sin(this.hopPhase)) * this.hopHeight;
   }
 
   private chooseWanderDirection(): void {

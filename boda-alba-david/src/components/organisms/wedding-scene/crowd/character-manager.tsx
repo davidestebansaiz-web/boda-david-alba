@@ -18,6 +18,7 @@ import type { LineArtSettings } from "../../three-scene/scene-types";
 const UP = new Vector3(0, 1, 0);
 const NO_SCALE = new Vector3(1, 1, 1);
 const MINIMUM_CHARACTER_HEIGHT = 0.1;
+const HOP_HEIGHT_RATIO = 0.07;
 const POP_STIFFNESS = 260;
 const POP_DAMPING = 16;
 const MAXIMUM_POP_SCALE = 1.35;
@@ -31,6 +32,7 @@ export type CharacterPart = {
 type CharacterManagerProps = LineArtSettings & {
   area: Mesh;
   characterParts: CharacterPart[];
+  groundMeshes?: Mesh[];
   numberOfGuests: number;
 };
 
@@ -41,6 +43,7 @@ function normalizeGuestCount(value: number): number {
 export function CharacterManager({
   area,
   characterParts,
+  groundMeshes,
   lineArt,
   lineAngle,
   lineColor,
@@ -63,13 +66,14 @@ export function CharacterManager({
   const hoveredAgentRef = useRef<number | null>(null);
   const partCentersRef = useRef<Vector3[]>([]);
   const partOffsetsRef = useRef<Matrix4[]>([]);
-  const navigationArea = useMemo(() => new NavigationArea(area), [area]);
+  const navigationArea = useMemo(() => new NavigationArea(area, groundMeshes), [area, groundMeshes]);
 
   const reusable = useMemo(() => ({
     agentMatrix: new Matrix4(),
     anchorMatrix: new Matrix4(),
     cameraQuaternion: new Quaternion(),
     centerOffset: new Vector3(),
+    hopPosition: new Vector3(),
     managerInverse: new Matrix4(),
     localMatrix: new Matrix4(),
     partPosition: new Vector3(),
@@ -118,6 +122,7 @@ export function CharacterManager({
         minSpeed: characterHeight * 0.2,
         maxSpeed: characterHeight * 0.3,
         lookAheadDistance: characterHeight * 0.55,
+        hopHeight: characterHeight * HOP_HEIGHT_RATIO,
       }));
       bubbleScalesRef.current.push(0);
       bubbleVelocitiesRef.current.push(0);
@@ -212,6 +217,7 @@ type ReusableMatrices = {
   anchorMatrix: Matrix4;
   cameraQuaternion: Quaternion;
   centerOffset: Vector3;
+  hopPosition: Vector3;
   managerInverse: Matrix4;
   localMatrix: Matrix4;
   partPosition: Vector3;
@@ -236,7 +242,9 @@ function updateInstanceMatrices(
 
   agents.forEach((agent, agentIndex) => {
     reusable.quaternion.setFromAxisAngle(UP, agent.directionAngle);
-    reusable.anchorMatrix.compose(agent.position, reusable.quaternion, NO_SCALE);
+    reusable.hopPosition.copy(agent.position);
+    reusable.hopPosition.y += agent.hopOffset;
+    reusable.anchorMatrix.compose(reusable.hopPosition, reusable.quaternion, NO_SCALE);
 
     instances.forEach((instance, partIndex) => {
       const partOffset = partOffsets[partIndex];

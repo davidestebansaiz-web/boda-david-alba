@@ -108,6 +108,7 @@ export function WeddingModel({
         && !TREE_MESH_NAMES.has(mesh.name)
         && !isHousePlantMesh(mesh),
     );
+    const groundMeshes = normalizedModel.meshes.filter((mesh) => GROUND_MESH_NAMES.has(mesh.name));
     const exteriorMeshes = visibleSceneMeshes.filter(isHouseExterior);
 
     navigationMesh.material = Array.isArray(navigationMesh.material)
@@ -137,6 +138,7 @@ export function WeddingModel({
     return {
       ...normalizedModel,
       characterParts,
+      groundMeshes,
       houseCenter,
       lineArtMeshes,
       navigationMesh,
@@ -180,6 +182,7 @@ export function WeddingModel({
         <CharacterManager
           area={preparedModel.navigationMesh}
           characterParts={preparedModel.characterParts}
+          groundMeshes={preparedModel.groundMeshes}
           lineArt={lineArt}
           lineAngle={lineAngle}
           lineColor={lineColor}
