@@ -17,9 +17,16 @@ export const ca: Translations = {
     character3d: "Personatge 3D",
     conversations: "Converses",
     loading: "Carregant",
+    goHome: "Tornar a l'inici",
     language: "Idioma",
     pending: "Per confirmar",
     viewLocation: "Veure ubicació",
+  },
+  access: {
+    prompt: "Introduïx la contrasenya per a entrar",
+    placeholder: "Contrasenya",
+    error: "Contrasenya incorrecta",
+    submit: "Entrar",
   },
   topPill: { names: "Alba & David" },
   intro: {

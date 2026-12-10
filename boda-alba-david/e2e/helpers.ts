@@ -3,6 +3,8 @@ import { test as base, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 
+import { ACCESS_PASSWORD_HASH, ACCESS_STORAGE_KEY } from "../src/config/access";
+
 export const VIEW_IDS = ["inicio", "mensajes", "horarios", "como-llegar", "asistencia", "banda-sonora"] as const;
 export const VIEW_LABELS = ["Inicio", "Mensajes", "Horarios", "Cómo llegar", "Asistencia", "Banda sonora"];
 export const SCENE_SELECTOR = 'section[aria-label="Escena 3D de la boda"]';
@@ -50,6 +52,11 @@ async function waitLoaded(page: Page): Promise<void> {
 /** Primera vez (o con reload) carga la app; después solo vuelve a Inicio. */
 export async function openApp(page: Page, hash = "", reload = false): Promise<void> {
   if (!loaded.has(page) || hash || reload) {
+    // La web pide contraseña: se simula una sesión ya desbloqueada.
+    await page.addInitScript(
+      ([key, value]) => window.localStorage.setItem(key, value),
+      [ACCESS_STORAGE_KEY, ACCESS_PASSWORD_HASH],
+    );
     await page.goto(`./${hash}`, { waitUntil: "domcontentloaded" });
     if (hash) await page.reload({ waitUntil: "domcontentloaded" });
     loaded.add(page);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { detectInitialLanguage, TRANSLATIONS } from "./languages";
+import { detectInitialLanguage, languageFromPath, pathForLanguage, TRANSLATIONS } from "./languages";
 import { translate } from "./translate";
 
 function flatten(obj: object, prefix = ""): string[] {
@@ -21,9 +21,19 @@ describe("i18n", () => {
     expect(translate(TRANSLATIONS.en, "common.viewStatus", { view: "Home" })).toBe("View: Home");
   });
 
-  it("detecta el idioma guardado, el del navegador o español", () => {
-    expect(detectInitialLanguage("ko", ["en"])).toBe("ko");
-    expect(detectInitialLanguage(null, ["sv-SE", "en"])).toBe("sv");
-    expect(detectInitialLanguage("xx", ["fr"])).toBe("es");
+  it("prioriza la ruta, luego lo guardado y, si no, español", () => {
+    expect(detectInitialLanguage("en", "ko")).toBe("en");
+    expect(detectInitialLanguage(null, "ko")).toBe("ko");
+    expect(detectInitialLanguage(null, "xx")).toBe("es");
+    expect(detectInitialLanguage(null, null)).toBe("es");
+  });
+
+  it("lee el idioma de {raíz}/xx/ y construye la ruta", () => {
+    expect(languageFromPath("/boda/en/", "/boda/")).toBe("en");
+    expect(languageFromPath("/boda/KO", "/boda/")).toBe("ko");
+    expect(languageFromPath("/boda/", "/boda/")).toBeNull();
+    expect(languageFromPath("/boda/xx/", "/boda/")).toBeNull();
+    expect(languageFromPath("/otra/en/", "/boda/")).toBeNull();
+    expect(pathForLanguage("sv", "/boda/")).toBe("/boda/sv/");
   });
 });

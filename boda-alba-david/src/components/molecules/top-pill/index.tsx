@@ -9,10 +9,15 @@ function Heart() {
   );
 }
 
-export function TopPill() {
+type TopPillProps = {
+  onClick: () => void;
+};
+
+/** Nombres y corazones: al pulsarlos se vuelve a la Home. */
+export function TopPill({ onClick }: TopPillProps) {
   const { t } = useTranslation();
   return (
-    <TopPillContainer data-testid="top-pill">
+    <TopPillContainer aria-label={t("common.goHome")} data-testid="top-pill" onClick={onClick} type="button">
       <Hearts aria-hidden="true">
         <Heart />
         <Heart />

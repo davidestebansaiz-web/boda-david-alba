@@ -17,9 +17,16 @@ export const en: Translations = {
     character3d: "3D character",
     conversations: "Conversations",
     loading: "Loading",
+    goHome: "Back to home",
     language: "Language",
     pending: "To be confirmed",
     viewLocation: "View location",
+  },
+  access: {
+    prompt: "Enter the password to come in",
+    placeholder: "Password",
+    error: "Wrong password",
+    submit: "Enter",
   },
   topPill: { names: "Alba & David" },
   intro: {

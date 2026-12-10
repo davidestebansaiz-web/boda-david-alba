@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { I18nContext, type I18nValue } from "./i18n-context";
-import { detectInitialLanguage, LANGUAGES, TRANSLATIONS, type LanguageCode } from "./languages";
+import {
+  detectInitialLanguage,
+  languageFromPath,
+  LANGUAGES,
+  pathForLanguage,
+  TRANSLATIONS,
+  type LanguageCode,
+} from "./languages";
 import { translate } from "./translate";
 
+const BASE_PATH = import.meta.env.BASE_URL;
 const STORAGE_KEY = "wedding-language";
 
 function readInitialLanguage(): LanguageCode {
@@ -13,7 +21,7 @@ function readInitialLanguage(): LanguageCode {
   } catch {
     // almacenamiento no disponible
   }
-  return detectInitialLanguage(stored, navigator.languages ?? [navigator.language]);
+  return detectInitialLanguage(languageFromPath(window.location.pathname, BASE_PATH), stored);
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -27,6 +35,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       // almacenamiento no disponible
     }
   }, []);
+
+  useEffect(() => {
+    // La URL siempre lleva el idioma activo ({raíz}/es/...), conservando query y hash.
+    const path = pathForLanguage(language, BASE_PATH);
+    if (window.location.pathname === path) return;
+    const { search, hash } = window.location;
+    window.history.replaceState(null, "", `${path}${search}${hash}`);
+  }, [language]);
 
   useEffect(() => {
     document.documentElement.lang = LANGUAGES.find((item) => item.code === language)!.htmlLang;

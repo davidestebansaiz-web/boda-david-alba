@@ -15,9 +15,16 @@ export const es = {
     character3d: "Personaje 3D",
     conversations: "Conversaciones",
     loading: "Cargando",
+    goHome: "Volver al inicio",
     language: "Idioma",
     pending: "Por confirmar",
     viewLocation: "Ver ubicación",
+  },
+  access: {
+    prompt: "Introduce la contraseña para entrar",
+    placeholder: "Contraseña",
+    error: "Contraseña incorrecta",
+    submit: "Entrar",
   },
   topPill: { names: "Alba & David" },
   intro: {

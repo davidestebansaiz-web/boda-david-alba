@@ -24,15 +24,23 @@ export function isLanguageCode(value: unknown): value is LanguageCode {
   return LANGUAGES.some((language) => language.code === value);
 }
 
-/** Idioma inicial: el guardado por el usuario, si no el del navegador, si no español. */
-export function detectInitialLanguage(
-  stored: string | null,
-  browserLanguages: readonly string[],
-): LanguageCode {
-  if (isLanguageCode(stored)) return stored;
-  for (const tag of browserLanguages) {
-    const base = tag.toLowerCase().split("-")[0];
-    if (isLanguageCode(base)) return base;
-  }
-  return DEFAULT_LANGUAGE;
+// `basePath` es la raíz de la app (`/boda-david-alba/`); el idioma va justo detrás: `{raíz}es/`, `{raíz}en/`…
+/** Idioma indicado por la ruta (`/raíz/en/...`), o `null` si no hay uno válido. */
+export function languageFromPath(pathname: string, basePath: string): LanguageCode | null {
+  if (!pathname.startsWith(basePath)) return null;
+  const segment = pathname.slice(basePath.length).split("/")[0].toLowerCase();
+  return isLanguageCode(segment) ? segment : null;
+}
+
+export function pathForLanguage(code: LanguageCode, basePath: string): string {
+  return `${basePath}${code}/`;
+}
+
+/**
+ * Idioma inicial, por prioridad: el de la ruta, el que eligió el usuario si está guardado y,
+ * si no, español (no se usa el del navegador).
+ */
+export function detectInitialLanguage(pathLanguage: LanguageCode | null, stored: string | null): LanguageCode {
+  if (pathLanguage) return pathLanguage;
+  return isLanguageCode(stored) ? stored : DEFAULT_LANGUAGE;
 }

@@ -17,9 +17,16 @@ export const tr: Translations = {
     character3d: "3D karakter",
     conversations: "Sohbetler",
     loading: "Yükleniyor",
+    goHome: "Ana sayfaya dön",
     language: "Dil",
     pending: "Kesinleşecek",
     viewLocation: "Konumu gör",
+  },
+  access: {
+    prompt: "Girmek için şifreyi yazın",
+    placeholder: "Şifre",
+    error: "Yanlış şifre",
+    submit: "Giriş",
   },
   topPill: { names: "Alba & David" },
   intro: {

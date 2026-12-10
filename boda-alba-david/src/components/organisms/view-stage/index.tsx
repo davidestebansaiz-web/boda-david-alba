@@ -1,3 +1,4 @@
+import { useAccess } from "../../../access";
 import { useTranslation } from "../../../i18n";
 import type { ReactNode } from "react";
 
@@ -14,7 +15,8 @@ import { WeddingSchedule } from "../../molecules/wedding-schedule";
 import { WeddingSoundtrack } from "../../molecules/wedding-soundtrack";
 import { WeddingChats } from "../wedding-chats";
 import { WeddingScene } from "../wedding-scene";
-import { HomeGlow, SceneOverlay, ViewLayer, ViewSlot, VisuallyHidden } from "./styles";
+import { AccessGate } from "./access-gate";
+import { HomeGlow, RevealOnUnlock, SceneBlur, SceneOverlay, ViewLayer, ViewSlot, VisuallyHidden } from "./styles";
 
 const VIEW_CONTENT: Record<ViewId, () => ReactNode> = {
   inicio: () => <WeddingIntro />,
@@ -25,6 +27,9 @@ const VIEW_CONTENT: Record<ViewId, () => ReactNode> = {
   "banda-sonora": () => <WeddingSoundtrack />,
 };
 
+// Velo suave sobre la escena difuminada mientras la web está bloqueada.
+const LOCKED_OVERLAY = 0.3;
+
 type ViewStageProps = {
   numberOfGuests: number;
 };
@@ -33,17 +38,20 @@ type ViewStageProps = {
 export function ViewStage({ numberOfGuests }: ViewStageProps) {
   const { activeIndex, activeView, previousIndex, direction, goTo } = useViewNavigation();
   const { t } = useTranslation();
+  const { isUnlocked } = useAccess();
 
   return (
     <>
       <HomeGlow $visible={activeIndex === 0} aria-hidden="true" />
-      <WeddingScene numberOfGuests={numberOfGuests} viewId={activeView.id} />
-      <SceneOverlay $opacity={activeView.overlay} aria-hidden="true" data-testid="scene-overlay" />
+      <SceneBlur $blurred={!isUnlocked}>
+        <WeddingScene numberOfGuests={numberOfGuests} viewId={activeView.id} />
+      </SceneBlur>
+      <SceneOverlay $opacity={isUnlocked ? activeView.overlay : LOCKED_OVERLAY} aria-hidden="true" data-testid="scene-overlay" />
       <ViewLayer>
         {VIEWS.map((view, index) => {
           // Solo se montan la vista activa, sus vecinas y la que acaba de salir (evita canvases ocultos).
           const isMounted = Math.abs(index - activeIndex) <= 1 || index === previousIndex;
-          if (!isMounted) return null;
+          if (!isMounted || (!isUnlocked && index > 0)) return null;
           const isActive = index === activeIndex;
           return (
             <ViewSlot
@@ -61,10 +69,15 @@ export function ViewStage({ numberOfGuests }: ViewStageProps) {
           );
         })}
       </ViewLayer>
-      <TopPill />
+      <AccessGate />
+      <TopPill onClick={() => goTo("inicio")} />
       <LanguageSelector />
-      <ProgressIndicator activeIndex={activeIndex} total={VIEWS.length} />
-      <BottomMenu activeIndex={activeIndex} onSelect={goTo} />
+      {isUnlocked && (
+        <RevealOnUnlock>
+          <ProgressIndicator activeIndex={activeIndex} total={VIEWS.length} />
+          <BottomMenu activeIndex={activeIndex} onSelect={goTo} />
+        </RevealOnUnlock>
+      )}
       <VisuallyHidden aria-live="polite" role="status">
         {t("common.viewStatus", { view: t(`views.${activeView.id}`) })}
       </VisuallyHidden>

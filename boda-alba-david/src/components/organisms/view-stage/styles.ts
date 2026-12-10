@@ -117,3 +117,59 @@ export const VisuallyHidden = styled.div`
   clip-path: inset(50%);
   white-space: nowrap;
 `;
+
+/** Envuelve la escena 3D: difuminada mientras la web está bloqueada y se enfoca al desbloquear. */
+export const SceneBlur = styled.div<{ $blurred: boolean }>`
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  filter: ${({ $blurred }) => ($blurred ? "blur(9px)" : "blur(0)")};
+  transform: ${({ $blurred }) => ($blurred ? "scale(1.04)" : "scale(1)")};
+  transition:
+    filter 400ms ease-out,
+    transform 400ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+/** Capa centrada con el formulario de acceso; se desvanece al desbloquear. */
+export const AccessGateLayer = styled.div<{ $visible: boolean }>`
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  opacity: ${({ $visible }) => ($visible ? 1 : 0)};
+  transform: ${({ $visible }) => ($visible ? "none" : "scale(0.96)")};
+  transition:
+    opacity 500ms ease,
+    transform 500ms ease;
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+/** Aparece con un fade-in al desbloquear (menú inferior y barra de progreso). */
+export const RevealOnUnlock = styled.div`
+  /* Cubre el escenario para que menú y progreso sigan posicionándose respecto a él; la animación
+     crea un contexto de apilado, de ahí el z-index (sin él la escena, z 1, quedaría por encima). */
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  animation: ${fadeIn} 900ms ease 300ms both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;

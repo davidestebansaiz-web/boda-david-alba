@@ -17,9 +17,16 @@ export const sv: Translations = {
     character3d: "3D-karaktär",
     conversations: "Konversationer",
     loading: "Laddar",
+    goHome: "Tillbaka till startsidan",
     language: "Språk",
     pending: "Bekräftas senare",
     viewLocation: "Visa plats",
+  },
+  access: {
+    prompt: "Ange lösenordet för att komma in",
+    placeholder: "Lösenord",
+    error: "Fel lösenord",
+    submit: "Gå in",
   },
   topPill: { names: "Alba & David" },
   intro: {

@@ -28,9 +28,15 @@ export type ViewNavigation = {
   goTo: (target: number | ViewId) => boolean;
 };
 
-export function useViewNavigationState(lockMs: number = VIEW_LOCK_MS): ViewNavigation {
+/** `maxIndex` limita hasta qué vista se puede llegar (0 = solo Inicio, mientras la web está bloqueada). */
+export function useViewNavigationState(
+  lockMs: number = VIEW_LOCK_MS,
+  maxIndex: number = VIEWS.length - 1,
+): ViewNavigation {
+  const maxIndexRef = useRef(maxIndex);
+  maxIndexRef.current = maxIndex;
   const [state, setState] = useState<NavigationState>(() => ({
-    index: viewIndexFromHash(window.location.hash),
+    index: Math.min(viewIndexFromHash(window.location.hash), maxIndex),
     previousIndex: -1,
     direction: 1,
   }));
@@ -41,7 +47,7 @@ export function useViewNavigationState(lockMs: number = VIEW_LOCK_MS): ViewNavig
 
   const move = useCallback(
     (target: number, respectLock: boolean): boolean => {
-      const clamped = Math.min(Math.max(target, 0), VIEWS.length - 1);
+      const clamped = Math.min(Math.max(target, 0), Math.min(VIEWS.length - 1, maxIndexRef.current));
       const current = indexRef.current;
       if (clamped === current) return false;
       if (respectLock && performance.now() < lockedUntilRef.current) return false;

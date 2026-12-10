@@ -1,6 +1,6 @@
 import styled from "styled-components";
 
-export const TopPillContainer = styled.div`
+export const TopPillContainer = styled.button`
   position: absolute;
   top: 1.25rem;
   left: 1.75rem;
@@ -16,7 +16,18 @@ export const TopPillContainer = styled.div`
   box-shadow: 0 6px 16px var(--color-shadow);
   font-family: var(--font-heading);
   font-size: 0.95rem;
-  pointer-events: none;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+
+  &:hover {
+    box-shadow: 0 10px 20px var(--color-shadow);
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 3px;
+  }
 
   @media (max-width: 640px) {
     top: 1rem;

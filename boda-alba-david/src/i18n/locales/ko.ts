@@ -17,9 +17,16 @@ export const ko: Translations = {
     character3d: "3D 캐릭터",
     conversations: "대화",
     loading: "불러오는 중",
+    goHome: "홈으로 돌아가기",
     language: "언어",
     pending: "확정 예정",
     viewLocation: "위치 보기",
+  },
+  access: {
+    prompt: "입장하려면 비밀번호를 입력하세요",
+    placeholder: "비밀번호",
+    error: "비밀번호가 올바르지 않습니다",
+    submit: "입장",
   },
   topPill: { names: "Alba & David" },
   intro: {
