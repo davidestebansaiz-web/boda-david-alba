@@ -90,6 +90,9 @@ export const tr: Translations = {
     eyebrow: "Müzikler",
     title: "Düğünümüzün şarkıları",
     lead: "Oynat'a bas ve kutlama için ısınmaya başla.",
+    contestTitle: "Hangi şarkıların çalacağını tahmin edebilir misin?",
+    contestLead: "Yarışmamıza katıl: düğünde hangi şarkıların çalacağını tahmin et.",
+    contestButton: "Yarışmaya git",
     embedTitle: "Alba ve David'in düğün çalma listesi",
   },
 };

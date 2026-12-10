@@ -1,14 +1,20 @@
 import { Outlines } from "@react-three/drei";
 import { createPortal, useLoader } from "@react-three/fiber";
 import { Fragment, useEffect, useMemo } from "react";
-import { Box3, DoubleSide, Mesh, Object3D, Texture, Vector3 } from "three";
+import { AnimationClip, Box3, DoubleSide, Mesh, Object3D, SkinnedMesh, Texture, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import sceneUrl from "../../../assets/models/escena.glb?url";
 import { addLineArt, normalizeModel } from "../three-scene/model-utils";
 import type { LineArtSettings } from "../three-scene/scene-types";
-import { CharacterManager, type CharacterPart } from "./crowd/character-manager";
+import { CharacterManager, PIRATE_HAT_PREFIX } from "./crowd/character-manager";
 
+// Mallas de personaje ocultas de partida: los bocadillos con corazón (nunca se muestran) y los
+// gorros piratas (los activa el gestor de personajes solo con el idioma pirata).
+const HIDDEN_CHARACTER_PART_PREFIXES = ["corazon", PIRATE_HAT_PREFIX];
+// Elementos de detalle (flores y piedras) con el contorno al mínimo, como los personajes.
+const THIN_LINE_MESH_PREFIXES = ["flores_", "piedra"];
+const THIN_LINE_STRENGTH = 0.15;
 const MODEL_Y_POSITION = -1.45;
 // GLTFLoader removes dots from node names to keep them compatible with animation paths.
 const TREE_MESH_NAMES = new Set([
@@ -37,6 +43,7 @@ const GROUND_MESH_NAMES = new Set([
 
 type WeddingModelProps = LineArtSettings & {
   numberOfGuests: number;
+  showPirateHats: boolean;
   onLoaded: (houseCenter: Vector3) => void;
 };
 
@@ -45,6 +52,12 @@ function getRequiredMesh(model: Object3D, name: string): Mesh {
   if (!(object instanceof Mesh)) {
     throw new Error(`No se encontró el mesh requerido "${name}" en escena.glb.`);
   }
+  return object;
+}
+
+function getRequiredObject(model: Object3D, name: string): Object3D {
+  const object = model.getObjectByName(name);
+  if (!object) throw new Error(`No se encontró el objeto requerido "${name}" en escena.glb.`);
   return object;
 }
 
@@ -89,19 +102,24 @@ export function WeddingModel({
   lineThresholdAngle,
   numberOfGuests,
   onLoaded,
+  showPirateHats,
 }: WeddingModelProps) {
   const gltf = useLoader(GLTFLoader, sceneUrl);
   const preparedModel = useMemo(() => {
-    const normalizedModel = normalizeModel(gltf.scene);
+    // Los personajes llevan esqueleto: se clona con SkeletonUtils y no cuentan para encuadrar la escena.
+    const normalizedModel = normalizeModel(gltf.scene, undefined, {
+      skeletonSafeClone: true,
+      ignoreInBounds: (mesh) => mesh instanceof SkinnedMesh,
+    });
     const navigationMesh = getRequiredMesh(normalizedModel.model, "area");
-    const characterParts: CharacterPart[] = [
-      { mesh: getRequiredMesh(normalizedModel.model, "persona") },
-      { mesh: getRequiredMesh(normalizedModel.model, "pelo") },
-      { hoverOnly: true, mesh: getRequiredMesh(normalizedModel.model, "bocadillo") },
+    // Plantillas de invitado (rig con su malla con piel): se clonan por invitado y no se ven.
+    const characterTemplates = [
+      getRequiredObject(normalizedModel.model, "rig-person"),
+      getRequiredObject(normalizedModel.model, "rig-invitada"),
     ];
-    const characterPartMeshes = new Set(characterParts.map(({ mesh }) => mesh));
+    const walkClip = AnimationClip.findByName(gltf.animations, "caminar") ?? gltf.animations[0] ?? null;
     const visibleSceneMeshes = normalizedModel.meshes.filter(
-      (mesh) => mesh !== navigationMesh && !characterPartMeshes.has(mesh),
+      (mesh) => mesh !== navigationMesh && !(mesh instanceof SkinnedMesh),
     );
     const lineArtMeshes = visibleSceneMeshes.filter(
       (mesh) => !GROUND_MESH_NAMES.has(mesh.name)
@@ -122,8 +140,14 @@ export function WeddingModel({
     });
     // Direct raycasting still works while the navigation-only mesh is invisible.
     navigationMesh.visible = false;
-    characterParts.forEach(({ mesh }) => {
-      mesh.visible = false;
+    characterTemplates.forEach((template) => {
+      template.visible = false;
+      // Las copias de cada invitado heredan este estado, así que los bocadillos no se ven en ninguna.
+      template.traverse((child) => {
+        if (child instanceof SkinnedMesh && HIDDEN_CHARACTER_PART_PREFIXES.some((prefix) => child.name.startsWith(prefix))) {
+          child.visible = false;
+        }
+      });
     });
 
     configureTransparentTextures(normalizedModel.meshes);
@@ -137,13 +161,14 @@ export function WeddingModel({
 
     return {
       ...normalizedModel,
-      characterParts,
+      characterTemplates,
       groundMeshes,
       houseCenter,
       lineArtMeshes,
       navigationMesh,
+      walkClip,
     };
-  }, [gltf.scene]);
+  }, [gltf.animations, gltf.scene]);
 
   useEffect(() => onLoaded(preparedModel.houseCenter), [onLoaded, preparedModel.houseCenter]);
   useEffect(
@@ -156,6 +181,8 @@ export function WeddingModel({
       polygonOffsetFactor: linePolygonOffsetFactor,
       renderOrder: lineRenderOrder,
       thresholdAngle: (mesh) => (mesh.name === "ventana" ? 20 : lineThresholdAngle),
+      isThinLine: (mesh) => THIN_LINE_MESH_PREFIXES.some((prefix) => mesh.name.startsWith(prefix)),
+      thinLineStrength: THIN_LINE_STRENGTH,
       toneMapped: lineToneMapped,
       transparent: lineTransparent,
       visible: lineArt,
@@ -181,7 +208,7 @@ export function WeddingModel({
       {createPortal(
         <CharacterManager
           area={preparedModel.navigationMesh}
-          characterParts={preparedModel.characterParts}
+          characterTemplates={preparedModel.characterTemplates}
           groundMeshes={preparedModel.groundMeshes}
           lineArt={lineArt}
           lineAngle={lineAngle}
@@ -196,6 +223,8 @@ export function WeddingModel({
           lineTransparent={lineTransparent}
           lineThresholdAngle={lineThresholdAngle}
           numberOfGuests={numberOfGuests}
+          showPirateHats={showPirateHats}
+          walkClip={preparedModel.walkClip}
         />,
         preparedModel.model,
       )}

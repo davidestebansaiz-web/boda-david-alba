@@ -90,6 +90,9 @@ export const ko: Translations = {
     eyebrow: "배경 음악",
     title: "우리 결혼식의 노래들",
     lead: "재생 버튼을 누르고 축하 분위기를 즐겨 보세요.",
+    contestTitle: "어떤 노래가 나올지 맞혀 보세요!",
+    contestLead: "퀴즈에 참여해 보세요: 결혼식에서 흘러나올 노래를 맞혀 보세요.",
+    contestButton: "퀴즈로 이동",
     embedTitle: "알바와 다비드의 결혼식 플레이리스트",
   },
 };

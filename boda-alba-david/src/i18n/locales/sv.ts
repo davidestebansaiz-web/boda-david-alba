@@ -90,6 +90,9 @@ export const sv: Translations = {
     eyebrow: "Musiken",
     title: "Låtarna från vårt bröllop",
     lead: "Tryck på play och börja värma upp inför festen.",
+    contestTitle: "Kan du gissa vilka låtar som kommer att spelas?",
+    contestLead: "Delta i vår tävling: gissa vilka låtar som spelas på bröllopet.",
+    contestButton: "Gå till tävlingen",
     embedTitle: "Alba och Davids bröllopsspellista",
   },
 };

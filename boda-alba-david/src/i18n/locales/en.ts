@@ -90,6 +90,9 @@ export const en: Translations = {
     eyebrow: "The soundtrack",
     title: "The songs of our wedding",
     lead: "Press play and start warming up for the celebration.",
+    contestTitle: "Can you guess which songs will play?",
+    contestLead: "Join our contest: guess which songs will be played at the wedding.",
+    contestButton: "Go to the contest",
     embedTitle: "Alba and David's wedding playlist",
   },
 };

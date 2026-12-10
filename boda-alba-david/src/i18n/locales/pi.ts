@@ -91,6 +91,9 @@ export const pi: Translations = {
     eyebrow: "Cantos de taberna",
     title: "Las canciones de nuestra boda",
     lead: "¡Dale al play y entona la de «quince hombres sobre el cofre del muerto»!",
+    contestTitle: "¿Adivinas qué canciones sonarán en cubierta?",
+    contestLead: "Únete a nuestro concurso: adivina qué cantos de taberna sonarán en la boda.",
+    contestButton: "Ir al concurso",
     embedTitle: "Playlist de la boda de Alba y David",
   },
 };

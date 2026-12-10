@@ -1,323 +1,258 @@
-import { Outlines } from "@react-three/drei";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import {
+  AnimationAction,
+  AnimationClip,
+  AnimationMixer,
   Box3,
   Group,
-  InstancedMesh,
-  Matrix4,
+  MathUtils,
   Mesh,
-  Quaternion,
+  Object3D,
+  PropertyBinding,
+  SkinnedMesh,
   Vector3,
 } from "three";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 
 import { CharacterAgent } from "./character-agent";
+import { addSkinnedOutlines } from "./character-outline";
 import { NavigationArea } from "./navigation-area";
 import type { LineArtSettings } from "../../three-scene/scene-types";
 
-const UP = new Vector3(0, 1, 0);
-const NO_SCALE = new Vector3(1, 1, 1);
+/** Prefijo de las mallas de gorro pirata de cada rig. */
+export const PIRATE_HAT_PREFIX = "gorro-pirata";
 const MINIMUM_CHARACTER_HEIGHT = 0.1;
-const HOP_HEIGHT_RATIO = 0.07;
-const POP_STIFFNESS = 260;
-const POP_DAMPING = 16;
-const MAXIMUM_POP_SCALE = 1.35;
-const POP_REST_TOLERANCE = 0.001;
-
-export type CharacterPart = {
-  hoverOnly?: boolean;
-  mesh: Mesh;
-};
+// Sin saltitos: el modelo ya trae su ciclo de caminar. Pon un valor (p. ej. 0.07) para añadirlos.
+const HOP_HEIGHT_RATIO = 0;
+const WALK_ANIMATION_SPEED = 0.7;
+const WALK_ANIMATION_SMOOTHING = 10;
+const OUTLINE_THICKNESS_RATIO = 0.006;
 
 type CharacterManagerProps = LineArtSettings & {
   area: Mesh;
-  characterParts: CharacterPart[];
+  /** Rigs (hueso raíz + malla con piel) usados como plantilla; los invitados los alternan. */
+  characterTemplates: Object3D[];
   groundMeshes?: Mesh[];
   numberOfGuests: number;
+  /** Muestra los gorros piratas (solo con el idioma pirata). */
+  showPirateHats: boolean;
+  walkClip: AnimationClip | null;
+};
+
+type TemplateInfo = {
+  /** Ciclo de caminar solo con las pistas de los huesos de este rig. */
+  clip: AnimationClip | null;
+  /** Altura del personaje en unidades del mundo. */
+  height: number;
+  /** Cuánto queda el origen del rig por encima de los pies, en unidades del mundo. */
+  originAboveFeet: number;
+  rig: Object3D;
+};
+
+type Guest = {
+  action: AnimationAction | null;
+  agent: CharacterAgent;
+  clone: Object3D;
+  mixer: AnimationMixer;
+  originAboveFeet: number;
+  timeScale: number;
+  walkSpeedRatio: number;
 };
 
 function normalizeGuestCount(value: number): number {
   return Math.max(0, Math.floor(Number.isFinite(value) ? value : 0));
 }
 
+// El .glb trae una sola animación con las pistas de todos los rigs (los nombres repetidos se
+// renombran, p. ej. `hueso_1`); cada rig solo debe recibir las suyas para no llenar la consola de avisos.
+function clipForRig(clip: AnimationClip | null, rig: Object3D): AnimationClip | null {
+  if (!clip) return null;
+  const tracks = clip.tracks.filter((track) => {
+    const { nodeName } = PropertyBinding.parseTrackName(track.name);
+    return rig.getObjectByName(nodeName) !== undefined;
+  });
+  return tracks.length > 0 ? new AnimationClip(clip.name, clip.duration, tracks) : null;
+}
+
+const FOOT_SAMPLES = 16;
+
+/** Caja de las mallas con piel visibles (los bocadillos ocultos no cuentan). */
+function visibleBox(root: Object3D): Box3 {
+  const box = new Box3();
+  root.traverse((child) => {
+    if (child instanceof SkinnedMesh && child.visible) box.expandByObject(child, true);
+  });
+  return box;
+}
+
+function lowestPoint(root: Object3D): number {
+  root.updateMatrixWorld(true);
+  return visibleBox(root).min.y;
+}
+
+/**
+ * Mide la plantilla. La altura de los pies se toma recorriendo el ciclo de caminar (no la pose de
+ * reposo): la animación sube y baja el cuerpo, y el punto más bajo del ciclo es el que debe
+ * tocar el suelo. Todo se mide con el rig sin padre, en unidades locales del modelo.
+ */
+function measureTemplate(rig: Object3D, walkClip: AnimationClip | null, worldScale: number): TemplateInfo {
+  const clip = clipForRig(walkClip, rig);
+  const probe = SkeletonUtils.clone(rig);
+  probe.visible = true;
+  probe.removeFromParent();
+
+  probe.updateMatrixWorld(true);
+  const restBox = visibleBox(probe);
+  const restHeight = restBox.max.y - restBox.min.y;
+
+  let lowest = lowestPoint(probe);
+  if (clip) {
+    const mixer = new AnimationMixer(probe);
+    mixer.clipAction(clip).play();
+    for (let i = 0; i < FOOT_SAMPLES; i += 1) {
+      mixer.setTime((clip.duration * i) / FOOT_SAMPLES);
+      lowest = Math.min(lowest, lowestPoint(probe));
+    }
+    mixer.stopAllAction();
+    mixer.uncacheRoot(probe);
+  }
+
+  return {
+    clip,
+    height: Math.max(restHeight * worldScale, MINIMUM_CHARACTER_HEIGHT),
+    originAboveFeet: (probe.position.y - lowest) * worldScale,
+    rig,
+  };
+}
+
 export function CharacterManager({
   area,
-  characterParts,
+  characterTemplates,
   groundMeshes,
   lineArt,
-  lineAngle,
   lineColor,
-  lineOpacity,
-  linePolygonOffset,
-  linePolygonOffsetFactor,
-  lineRenderOrder,
-  lineScreenspace,
   lineStrength,
-  lineToneMapped,
-  lineTransparent,
   numberOfGuests,
+  showPirateHats,
+  walkClip,
 }: CharacterManagerProps) {
   const guestCount = normalizeGuestCount(numberOfGuests);
   const managerRef = useRef<Group>(null);
-  const instancesRef = useRef<Array<InstancedMesh | null>>([]);
+  const guestsRef = useRef<Guest[]>([]);
   const agentsRef = useRef<CharacterAgent[]>([]);
-  const bubbleScalesRef = useRef<number[]>([]);
-  const bubbleVelocitiesRef = useRef<number[]>([]);
-  const hoveredAgentRef = useRef<number | null>(null);
-  const partCentersRef = useRef<Vector3[]>([]);
-  const partOffsetsRef = useRef<Matrix4[]>([]);
   const navigationArea = useMemo(() => new NavigationArea(area, groundMeshes), [area, groundMeshes]);
-
-  const reusable = useMemo(() => ({
-    agentMatrix: new Matrix4(),
-    anchorMatrix: new Matrix4(),
-    cameraQuaternion: new Quaternion(),
-    centerOffset: new Vector3(),
-    hopPosition: new Vector3(),
-    managerInverse: new Matrix4(),
-    localMatrix: new Matrix4(),
-    partPosition: new Vector3(),
-    partQuaternion: new Quaternion(),
-    partScale: new Vector3(),
-    quaternion: new Quaternion(),
-    worldCenter: new Vector3(),
-  }), []);
+  const localPoint = useMemo(() => new Vector3(), []);
+  const outlineThicknessRef = useRef(0);
 
   useLayoutEffect(() => {
     const manager = managerRef.current;
-    const baseCharacter = characterParts[0]?.mesh;
-    if (!manager || !baseCharacter) return;
+    if (!manager || characterTemplates.length === 0) return;
 
     manager.updateWorldMatrix(true, false);
     navigationArea.updateWorldData();
-    characterParts.forEach(({ mesh }) => mesh.updateWorldMatrix(true, false));
-
-    const templateOrigin = baseCharacter.getWorldPosition(new Vector3());
-    const templateAnchor = navigationArea.getSurfacePoint(templateOrigin, new Vector3())
-      ?? navigationArea.samplePosition(new Vector3());
-    const inverseTemplateAnchor = new Matrix4().makeTranslation(
-      -templateAnchor.x,
-      -templateAnchor.y,
-      -templateAnchor.z,
-    );
-    partOffsetsRef.current = characterParts.map(({ mesh }) =>
-      new Matrix4().multiplyMatrices(inverseTemplateAnchor, mesh.matrixWorld),
-    );
-    partCentersRef.current = characterParts.map(({ mesh }) => {
-      mesh.geometry.computeBoundingBox();
-      return mesh.geometry.boundingBox?.getCenter(new Vector3()) ?? new Vector3();
-    });
-
-    const characterHeight = Math.max(
-      new Box3().setFromObject(baseCharacter).getSize(new Vector3()).y,
-      MINIMUM_CHARACTER_HEIGHT,
-    );
+    const worldScale = manager.getWorldScale(new Vector3()).y || 1;
+    const templates = characterTemplates.map((rig) => measureTemplate(rig, walkClip, worldScale));
+    const characterHeight = Math.max(...templates.map((template) => template.height));
+    const averageSpeed = characterHeight * 0.25;
 
     agentsRef.current = agentsRef.current.slice(0, guestCount);
-    bubbleScalesRef.current = bubbleScalesRef.current.slice(0, guestCount);
-    bubbleVelocitiesRef.current = bubbleVelocitiesRef.current.slice(0, guestCount);
     while (agentsRef.current.length < guestCount) {
-      const position = navigationArea.samplePosition(new Vector3());
-      agentsRef.current.push(new CharacterAgent(position, {
+      agentsRef.current.push(new CharacterAgent(navigationArea.samplePosition(new Vector3()), {
         minSpeed: characterHeight * 0.2,
         maxSpeed: characterHeight * 0.3,
         lookAheadDistance: characterHeight * 0.55,
         hopHeight: characterHeight * HOP_HEIGHT_RATIO,
       }));
-      bubbleScalesRef.current.push(0);
-      bubbleVelocitiesRef.current.push(0);
-    }
-    if (hoveredAgentRef.current !== null && hoveredAgentRef.current >= guestCount) {
-      hoveredAgentRef.current = null;
     }
 
-    updateInstanceMatrices(
-      manager,
-      instancesRef.current,
-      agentsRef.current,
-      bubbleScalesRef.current,
-      characterParts,
-      partCentersRef.current,
-      partOffsetsRef.current,
-      reusable,
+    const guests: Guest[] = agentsRef.current.map((agent, index) => {
+      const template = templates[index % templates.length];
+      // SkeletonUtils.clone (no .clone()) para que cada invitado tenga su propio esqueleto.
+      const clone = SkeletonUtils.clone(template.rig);
+      clone.visible = true;
+      clone.traverse((child) => {
+        child.frustumCulled = false;
+      });
+      manager.add(clone);
+
+      const mixer = new AnimationMixer(clone);
+      let action: AnimationAction | null = null;
+      if (template.clip) {
+        action = mixer.clipAction(template.clip);
+        action.play();
+        action.time = Math.random() * template.clip.duration;
+      }
+      return {
+        action,
+        agent,
+        clone,
+        mixer,
+        originAboveFeet: template.originAboveFeet,
+        timeScale: 0,
+        walkSpeedRatio: agent.speed / averageSpeed,
+      };
+    });
+    guestsRef.current = guests;
+    outlineThicknessRef.current = (characterHeight / worldScale) * OUTLINE_THICKNESS_RATIO;
+
+    return () => {
+      guests.forEach(({ clone, mixer }) => {
+        mixer.stopAllAction();
+        mixer.uncacheRoot(clone);
+        clone.removeFromParent();
+      });
+      guestsRef.current = [];
+    };
+  }, [characterTemplates, guestCount, navigationArea, walkClip]);
+
+  // Gorros: se muestran u ocultan en los invitados ya creados (y en los que se reconstruyan).
+  useLayoutEffect(() => {
+    guestsRef.current.forEach(({ clone }) =>
+      clone.traverse((child) => {
+        if (child instanceof SkinnedMesh && child.name.startsWith(PIRATE_HAT_PREFIX)) {
+          child.visible = showPirateHats;
+        }
+      }),
     );
-  }, [characterParts, guestCount, navigationArea, reusable]);
+  }, [characterTemplates, guestCount, navigationArea, walkClip, showPirateHats]);
 
-  useFrame(({ camera }, delta) => {
+  // Se ejecuta tras los anteriores, así que los invitados ya existen; se repite si se reconstruyen.
+  useLayoutEffect(() => {
+    const thickness = outlineThicknessRef.current;
+    if (!lineArt || thickness === 0) return;
+    const disposers = guestsRef.current.map(({ clone }) =>
+      addSkinnedOutlines(clone, { color: lineColor, thickness: thickness * lineStrength }),
+    );
+    return () => disposers.forEach((dispose) => dispose());
+  }, [characterTemplates, guestCount, navigationArea, walkClip, showPirateHats, lineArt, lineColor, lineStrength]);
+
+  useFrame((_, delta) => {
     const manager = managerRef.current;
     if (!manager) return;
 
-    camera.getWorldQuaternion(reusable.cameraQuaternion);
-    updateBubblePopAnimation(
-      bubbleScalesRef.current,
-      bubbleVelocitiesRef.current,
-      hoveredAgentRef.current,
-      delta,
-    );
-    agentsRef.current.forEach((agent) => agent.update(delta, navigationArea));
-    updateInstanceMatrices(
-      manager,
-      instancesRef.current,
-      agentsRef.current,
-      bubbleScalesRef.current,
-      characterParts,
-      partCentersRef.current,
-      partOffsetsRef.current,
-      reusable,
-    );
-  });
+    manager.updateWorldMatrix(true, false);
+    const smoothing = 1 - Math.exp(-WALK_ANIMATION_SMOOTHING * Math.min(delta, 0.1));
+    guestsRef.current.forEach((guest) => {
+      const { agent, clone } = guest;
+      agent.update(delta, navigationArea);
 
-  const handlePointerOver = (event: ThreeEvent<PointerEvent>) => {
-    if (event.instanceId === undefined) return;
-    event.stopPropagation();
-    hoveredAgentRef.current = event.instanceId;
-  };
-  const handlePointerOut = (event: ThreeEvent<PointerEvent>) => {
-    if (event.instanceId === hoveredAgentRef.current) hoveredAgentRef.current = null;
-  };
+      localPoint.set(
+        agent.position.x,
+        agent.position.y + agent.hopOffset + guest.originAboveFeet,
+        agent.position.z,
+      );
+      manager.worldToLocal(localPoint);
+      clone.position.copy(localPoint);
+      clone.rotation.set(0, agent.directionAngle, 0);
 
-  return (
-    <group ref={managerRef}>
-      {characterParts.map(({ hoverOnly = false, mesh }, partIndex) => (
-        <instancedMesh
-          key={`${mesh.uuid}-${guestCount}`}
-          ref={(instance) => {
-            instancesRef.current[partIndex] = instance;
-          }}
-          args={[mesh.geometry, mesh.material, guestCount]}
-          castShadow={!hoverOnly}
-          dispose={null}
-          frustumCulled={false}
-          onPointerOut={partIndex === 0 ? handlePointerOut : undefined}
-          onPointerOver={partIndex === 0 ? handlePointerOver : undefined}
-          receiveShadow={!hoverOnly}
-        >
-          {lineArt && (
-            <Outlines
-              angle={lineAngle}
-              color={lineColor}
-              opacity={lineOpacity}
-              polygonOffset={linePolygonOffset}
-              polygonOffsetFactor={linePolygonOffsetFactor}
-              renderOrder={lineRenderOrder}
-              screenspace={lineScreenspace}
-              thickness={lineStrength}
-              toneMapped={lineToneMapped}
-              transparent={lineTransparent}
-            />
-          )}
-        </instancedMesh>
-      ))}
-    </group>
-  );
-}
-
-type ReusableMatrices = {
-  agentMatrix: Matrix4;
-  anchorMatrix: Matrix4;
-  cameraQuaternion: Quaternion;
-  centerOffset: Vector3;
-  hopPosition: Vector3;
-  managerInverse: Matrix4;
-  localMatrix: Matrix4;
-  partPosition: Vector3;
-  partQuaternion: Quaternion;
-  partScale: Vector3;
-  quaternion: Quaternion;
-  worldCenter: Vector3;
-};
-
-function updateInstanceMatrices(
-  manager: Group,
-  instances: Array<InstancedMesh | null>,
-  agents: CharacterAgent[],
-  bubbleScales: number[],
-  characterParts: CharacterPart[],
-  partCenters: Vector3[],
-  partOffsets: Matrix4[],
-  reusable: ReusableMatrices,
-): void {
-  manager.updateWorldMatrix(true, false);
-  reusable.managerInverse.copy(manager.matrixWorld).invert();
-
-  agents.forEach((agent, agentIndex) => {
-    reusable.quaternion.setFromAxisAngle(UP, agent.directionAngle);
-    reusable.hopPosition.copy(agent.position);
-    reusable.hopPosition.y += agent.hopOffset;
-    reusable.anchorMatrix.compose(reusable.hopPosition, reusable.quaternion, NO_SCALE);
-
-    instances.forEach((instance, partIndex) => {
-      const partOffset = partOffsets[partIndex];
-      if (!instance || !partOffset) return;
-
-      const isHoverOnly = characterParts[partIndex]?.hoverOnly;
-      const bubbleScale = bubbleScales[agentIndex] ?? 0;
-      if (isHoverOnly && bubbleScale <= POP_REST_TOLERANCE) {
-        reusable.localMatrix.makeScale(0, 0, 0);
-        instance.setMatrixAt(agentIndex, reusable.localMatrix);
-        return;
-      }
-
-      reusable.agentMatrix.multiplyMatrices(reusable.anchorMatrix, partOffset);
-      if (isHoverOnly) {
-        const partCenter = partCenters[partIndex];
-        if (!partCenter) return;
-
-        reusable.worldCenter.copy(partCenter).applyMatrix4(reusable.agentMatrix);
-        reusable.agentMatrix.decompose(
-          reusable.partPosition,
-          reusable.partQuaternion,
-          reusable.partScale,
-        );
-        reusable.partScale.multiplyScalar(bubbleScale);
-        reusable.centerOffset
-          .copy(partCenter)
-          .multiply(reusable.partScale)
-          .applyQuaternion(reusable.cameraQuaternion);
-        reusable.partPosition.copy(reusable.worldCenter).sub(reusable.centerOffset);
-        reusable.agentMatrix.compose(
-          reusable.partPosition,
-          reusable.cameraQuaternion,
-          reusable.partScale,
-        );
-      }
-      reusable.localMatrix.multiplyMatrices(reusable.managerInverse, reusable.agentMatrix);
-      instance.setMatrixAt(agentIndex, reusable.localMatrix);
+      // El ciclo de caminar solo avanza mientras se mueve, y se frena suavemente al parar.
+      const targetTimeScale = agent.isMoving ? WALK_ANIMATION_SPEED * guest.walkSpeedRatio : 0;
+      guest.timeScale = MathUtils.lerp(guest.timeScale, targetTimeScale, smoothing);
+      if (guest.action) guest.action.timeScale = guest.timeScale;
+      guest.mixer.update(delta);
     });
   });
 
-  instances.forEach((instance) => {
-    if (instance) instance.instanceMatrix.needsUpdate = true;
-  });
-}
-
-function updateBubblePopAnimation(
-  scales: number[],
-  velocities: number[],
-  hoveredAgentIndex: number | null,
-  delta: number,
-): void {
-  const timeStep = Math.min(delta, 1 / 30);
-
-  scales.forEach((scale, agentIndex) => {
-    const targetScale = agentIndex === hoveredAgentIndex ? 1 : 0;
-    let velocity = velocities[agentIndex] ?? 0;
-    velocity += (targetScale - scale) * POP_STIFFNESS * timeStep;
-    velocity *= Math.exp(-POP_DAMPING * timeStep);
-    let nextScale = Math.min(scale + velocity * timeStep, MAXIMUM_POP_SCALE);
-
-    if (targetScale === 0 && nextScale < POP_REST_TOLERANCE) {
-      nextScale = 0;
-      velocity = 0;
-    } else if (
-      Math.abs(targetScale - nextScale) < POP_REST_TOLERANCE
-      && Math.abs(velocity) < POP_REST_TOLERANCE
-    ) {
-      nextScale = targetScale;
-      velocity = 0;
-    }
-
-    scales[agentIndex] = nextScale;
-    velocities[agentIndex] = velocity;
-  });
+  return <group ref={managerRef} />;
 }

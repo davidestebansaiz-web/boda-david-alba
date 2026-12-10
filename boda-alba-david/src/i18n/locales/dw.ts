@@ -92,6 +92,9 @@ export const dw: Translations = {
     eyebrow: "Zigil-ûr",
     title: "Ûr-ai mîn-ûk khazâd",
     lead: "Zâm ai ûr-gûn, khazâd, bund ai gabil-ûr!",
+    contestTitle: "Zirak-ûr ai gabil-ûr, khazâd?",
+    contestLead: "Bund ai zirak-khuzd: zirak ai ûr-ai khuzûn-mîn.",
+    contestButton: "Gûn ai zirak-khuzd",
     embedTitle: "Ûr-dûm ai Alba ai David",
   },
 };

@@ -44,7 +44,7 @@ type WeddingSceneProps = {
 };
 
 export function WeddingScene({ numberOfGuests, viewId }: WeddingSceneProps) {
-  const { t } = useTranslation();
+  const { language, t } = useTranslation();
   const {
     cameraTarget,
     effects,
@@ -75,6 +75,7 @@ export function WeddingScene({ numberOfGuests, viewId }: WeddingSceneProps) {
           <WeddingModel
             {...effects}
             numberOfGuests={numberOfGuests}
+            showPirateHats={language === "pi"}
             onLoaded={handleModelLoaded}
           />
         </Suspense>

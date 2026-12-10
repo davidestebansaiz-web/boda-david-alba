@@ -88,6 +88,9 @@ export const es = {
     eyebrow: "La banda sonora",
     title: "Las canciones de nuestra boda",
     lead: "Dale al play y empieza a calentar motores para la celebración.",
+    contestTitle: "¿Adivinas qué canciones sonarán?",
+    contestLead: "Participa en nuestro concurso: adivina qué canciones sonarán en la boda.",
+    contestButton: "Ir al concurso",
     embedTitle: "Playlist de la boda de Alba y David",
   },
 };

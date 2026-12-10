@@ -5,6 +5,7 @@ import {
   Object3D,
   Vector3,
 } from "three";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
@@ -18,9 +19,29 @@ export type NormalizedModel = {
   size: Vector3;
 };
 
-export function normalizeModel(source: Object3D, targetSize = 3.5): NormalizedModel {
-  const model = source.clone(true);
-  const bounds = new Box3().setFromObject(model);
+type NormalizeModelOptions = {
+  /** Con esqueletos: `Object3D.clone` comparte el esqueleto, así que se usa SkeletonUtils.clone. */
+  skeletonSafeClone?: boolean;
+  /** Mallas que no cuentan para centrar y escalar el modelo (p. ej. plantillas de personajes). */
+  ignoreInBounds?: (mesh: Mesh) => boolean;
+};
+
+export function normalizeModel(
+  source: Object3D,
+  targetSize = 3.5,
+  { skeletonSafeClone = false, ignoreInBounds }: NormalizeModelOptions = {},
+): NormalizedModel {
+  const model = skeletonSafeClone ? SkeletonUtils.clone(source) : source.clone(true);
+  let bounds: Box3;
+  if (ignoreInBounds) {
+    model.updateMatrixWorld(true);
+    bounds = new Box3();
+    model.traverse((child) => {
+      if (child instanceof Mesh && !ignoreInBounds(child)) bounds.expandByObject(child, false);
+    });
+  } else {
+    bounds = new Box3().setFromObject(model);
+  }
   const size = bounds.getSize(new Vector3());
   const center = bounds.getCenter(new Vector3());
   const largestSide = Math.max(size.x, size.y, size.z) || 1;
@@ -54,6 +75,9 @@ type AddLineArtOptions = {
   polygonOffsetFactor: number;
   renderOrder: number;
   thresholdAngle: (mesh: Mesh) => number;
+  /** Mallas cuyo contorno usa `thinLineStrength` en vez de `lineStrength`. */
+  isThinLine?: (mesh: Mesh) => boolean;
+  thinLineStrength?: number;
   toneMapped: boolean;
   transparent: boolean;
   visible: boolean;
@@ -68,6 +92,8 @@ export function addLineArt({
   polygonOffsetFactor,
   renderOrder,
   thresholdAngle,
+  isThinLine,
+  thinLineStrength = lineStrength,
   toneMapped,
   transparent,
   visible,
@@ -85,13 +111,16 @@ export function addLineArt({
     worldUnits: false,
   });
 
+  const thinMaterial = material.clone();
+  thinMaterial.linewidth = thinLineStrength;
+
   const linesByMesh = meshes.map((mesh) => {
     const edges = new EdgesGeometry(mesh.geometry, thresholdAngle(mesh));
     const geometry = new LineSegmentsGeometry();
     geometry.setPositions(edges.attributes.position.array as Float32Array);
     edges.dispose();
 
-    const lines = new LineSegments2(geometry, material);
+    const lines = new LineSegments2(geometry, isThinLine?.(mesh) ? thinMaterial : material);
     lines.frustumCulled = false;
     lines.renderOrder = renderOrder;
     lines.visible = visible;
@@ -105,6 +134,7 @@ export function addLineArt({
       lines.geometry.dispose();
     });
     material.dispose();
+    thinMaterial.dispose();
   };
 }
 

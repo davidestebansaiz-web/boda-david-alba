@@ -31,6 +31,8 @@ export class CharacterAgent {
   directionAngle: number;
   /** Elevación actual sobre el suelo por el saltito (0 en el suelo). */
   hopOffset = 0;
+  /** `true` si en el último `update` avanzó (para animar el paso). */
+  isMoving = false;
 
   private readonly candidate = new Vector3();
   private readonly direction = new Vector3();
@@ -72,6 +74,7 @@ export class CharacterAgent {
     this.turnTowardsTarget(safeDelta);
 
     const moving = this.move(safeDelta, navigationArea);
+    this.isMoving = moving;
     this.updateHop(safeDelta, moving);
   }
 
@@ -91,7 +94,8 @@ export class CharacterAgent {
     }
 
     // |sin| · π/2 tiene media 1: la velocidad media se mantiene, pero concentrada en el vuelo.
-    const airborneFactor = Math.abs(Math.sin(this.hopPhase)) * (Math.PI / 2);
+    const airborneFactor =
+      this.hopHeight === 0 ? 1 : Math.abs(Math.sin(this.hopPhase)) * (Math.PI / 2);
     this.candidate
       .copy(this.position)
       .addScaledVector(this.direction, this.speed * airborneFactor * safeDelta);

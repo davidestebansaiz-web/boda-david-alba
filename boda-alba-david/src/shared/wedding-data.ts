@@ -1,5 +1,8 @@
 export const ATTENDANCE_FORM_URL = "https://forms.gle/XZEahBoM1Kod5vDt7";
 
+export const SONG_CONTEST_FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSeXO_gosnp5DNMMp2tlSpQHRsQWs-MR89xt9NNLoxEkjvzNbg/viewform?usp=dialog";
+
 export const HONEYMOON_IBAN = "ES21 0081 7400 2900 0177 3787";
 
 export const CONTACTS = [

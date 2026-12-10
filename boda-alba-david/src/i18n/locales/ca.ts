@@ -90,6 +90,9 @@ export const ca: Translations = {
     eyebrow: "La banda sonora",
     title: "Les cançons del nostre casament",
     lead: "Dona-li al play i comença a escalfar motors per a la celebració.",
+    contestTitle: "Endevines quines cançons sonaran?",
+    contestLead: "Participa en el nostre concurs: endevina quines cançons sonaran al casament.",
+    contestButton: "Anar al concurs",
     embedTitle: "Llista de reproducció del casament d'Alba i David",
   },
 };

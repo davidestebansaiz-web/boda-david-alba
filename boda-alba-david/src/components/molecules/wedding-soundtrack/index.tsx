@@ -1,6 +1,14 @@
 import { useTranslation } from "../../../i18n";
 import { SectionEyebrow, SectionHeading } from "../../atoms/section-heading";
-import { SoundtrackLead, SoundtrackPanel, SpotifyEmbed } from "./styles";
+import { SONG_CONTEST_FORM_URL } from "../../../shared/wedding-data";
+import {
+  ContestButton,
+  ContestDivider,
+  ContestLead,
+  ContestTitle,
+  SoundtrackLead,   SoundtrackPanel,
+  SpotifyEmbed,
+} from "./styles";
 
 export function WeddingSoundtrack() {
   const { t } = useTranslation();
@@ -15,10 +23,15 @@ export function WeddingSoundtrack() {
         frameBorder="0"
         height="352"
         loading="lazy"
-        src="https://open.spotify.com/embed/playlist/4nV31azfDqCx8EE4YHHMT4?utm_source=generator&si=91cf6bc756c04dc9"
+        src="https://open.spotify.com/embed/playlist/5eD8vBPE44rHQ42OAT5s2R?utm_source=generator&si=JTrTFblZRXWmyZcB6-edSg"
         title={t("soundtrack.embedTitle")}
         width="100%"
       />
+
+      <ContestDivider aria-hidden="true" />
+      <ContestTitle>{t("soundtrack.contestTitle")}</ContestTitle>
+      <ContestLead>{t("soundtrack.contestLead")}</ContestLead>
+      <ContestButton href={SONG_CONTEST_FORM_URL}>{t("soundtrack.contestButton")}</ContestButton>
     </SoundtrackPanel>
   );
 }
