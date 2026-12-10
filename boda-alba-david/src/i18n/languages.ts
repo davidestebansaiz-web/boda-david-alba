@@ -1,7 +1,9 @@
 import { ca } from "./locales/ca";
+import { dw } from "./locales/dw";
 import { en } from "./locales/en";
 import { es, type Translations } from "./locales/es";
 import { ko } from "./locales/ko";
+import { pi } from "./locales/pi";
 import { sv } from "./locales/sv";
 import { tr } from "./locales/tr";
 
@@ -12,13 +14,15 @@ export const LANGUAGES = [
   { code: "ca", name: "Valencià", htmlLang: "ca-valencia" },
   { code: "ko", name: "한국어", htmlLang: "ko" },
   { code: "sv", name: "Svenska", htmlLang: "sv" },
+  { code: "dw", name: "Khuzdul", htmlLang: "art-x-khuzdul" },
+  { code: "pi", name: "Pirata", htmlLang: "es-x-pirata" },
 ] as const;
 
 export type LanguageCode = (typeof LANGUAGES)[number]["code"];
 
 export const DEFAULT_LANGUAGE: LanguageCode = "es";
 
-export const TRANSLATIONS: Record<LanguageCode, Translations> = { es, en, tr, ca, ko, sv };
+export const TRANSLATIONS: Record<LanguageCode, Translations> = { es, en, tr, ca, ko, sv, dw, pi };
 
 export function isLanguageCode(value: unknown): value is LanguageCode {
   return LANGUAGES.some((language) => language.code === value);

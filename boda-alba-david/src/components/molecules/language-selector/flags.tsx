@@ -93,6 +93,31 @@ function Sweden() {
   );
 }
 
+function Dwarf() {
+  return (
+    <svg {...svgProps}>
+      <rect width="24" height="16" fill="#5a2d1a" />
+      <rect x="1" y="1" width="22" height="14" fill="none" stroke="#d9a441" strokeWidth=".7" />
+      <path d="M12 3v10" stroke="#c9ccd1" strokeWidth="1.1" strokeLinecap="round" />
+      <path d="M12 3.2c3.2-.3 4.6 1.2 4.9 3-1.6-.8-3.2-.9-4.9-.6zM12 3.2c-3.2-.3-4.6 1.2-4.9 3 1.6-.8 3.2-.9 4.9-.6z" fill="#d9a441" />
+      <circle cx="12" cy="13.2" r="1" fill="#d9a441" />
+    </svg>
+  );
+}
+
+function Pirate() {
+  return (
+    <svg {...svgProps}>
+      <rect width="24" height="16" fill="#111" />
+      <ellipse cx="12" cy="6.6" rx="3.1" ry="2.9" fill="#f4f1e8" />
+      <rect x="10.2" y="8.4" width="3.6" height="2" rx=".6" fill="#f4f1e8" />
+      <circle cx="10.6" cy="6.5" r=".85" fill="#111" />
+      <circle cx="13.4" cy="6.5" r=".85" fill="#111" />
+      <path d="M7 12.2 17 14.6M17 12.2 7 14.6" stroke="#f4f1e8" strokeWidth="1" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 const FLAGS: Record<LanguageCode, () => JSX.Element> = {
   es: Spain,
   en: UnitedKingdom,
@@ -100,6 +125,8 @@ const FLAGS: Record<LanguageCode, () => JSX.Element> = {
   ca: Valencia,
   ko: Korea,
   sv: Sweden,
+  dw: Dwarf,
+  pi: Pirate,
 };
 
 export function Flag({ code }: { code: LanguageCode }) {

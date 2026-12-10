@@ -46,6 +46,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = LANGUAGES.find((item) => item.code === language)!.htmlLang;
+    document.documentElement.translate = false;
   }, [language]);
 
   const value = useMemo<I18nValue>(() => {
