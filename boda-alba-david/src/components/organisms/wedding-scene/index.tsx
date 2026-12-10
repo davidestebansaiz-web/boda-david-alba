@@ -75,7 +75,7 @@ export function WeddingScene({ numberOfGuests, viewId }: WeddingSceneProps) {
           <WeddingModel
             {...effects}
             numberOfGuests={numberOfGuests}
-            showPirateHats={language === "pi"}
+            language={language}
             onLoaded={handleModelLoaded}
           />
         </Suspense>

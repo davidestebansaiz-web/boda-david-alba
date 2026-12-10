@@ -7,11 +7,11 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import sceneUrl from "../../../assets/models/escena.glb?url";
 import { addLineArt, normalizeModel } from "../three-scene/model-utils";
 import type { LineArtSettings } from "../three-scene/scene-types";
-import { CharacterManager, PIRATE_HAT_PREFIX } from "./crowd/character-manager";
+import { CharacterManager, LANGUAGE_COSTUME_PARTS } from "./crowd/character-manager";
 
 // Mallas de personaje ocultas de partida: los bocadillos con corazón (nunca se muestran) y los
-// gorros piratas (los activa el gestor de personajes solo con el idioma pirata).
-const HIDDEN_CHARACTER_PART_PREFIXES = ["corazon", PIRATE_HAT_PREFIX];
+// complementos de idioma (los activa el gestor de personajes: gorro pirata, barba de enano).
+const HIDDEN_CHARACTER_PART_PREFIXES = ["corazon", ...LANGUAGE_COSTUME_PARTS.map(({ prefix }) => prefix)];
 // Elementos de detalle (flores y piedras) con el contorno al mínimo, como los personajes.
 const THIN_LINE_MESH_PREFIXES = ["flores_", "piedra"];
 const THIN_LINE_STRENGTH = 0.15;
@@ -43,7 +43,7 @@ const GROUND_MESH_NAMES = new Set([
 
 type WeddingModelProps = LineArtSettings & {
   numberOfGuests: number;
-  showPirateHats: boolean;
+  language: string;
   onLoaded: (houseCenter: Vector3) => void;
 };
 
@@ -101,8 +101,8 @@ export function WeddingModel({
   lineTransparent,
   lineThresholdAngle,
   numberOfGuests,
+  language,
   onLoaded,
-  showPirateHats,
 }: WeddingModelProps) {
   const gltf = useLoader(GLTFLoader, sceneUrl);
   const preparedModel = useMemo(() => {
@@ -223,7 +223,7 @@ export function WeddingModel({
           lineTransparent={lineTransparent}
           lineThresholdAngle={lineThresholdAngle}
           numberOfGuests={numberOfGuests}
-          showPirateHats={showPirateHats}
+          language={language}
           walkClip={preparedModel.walkClip}
         />,
         preparedModel.model,

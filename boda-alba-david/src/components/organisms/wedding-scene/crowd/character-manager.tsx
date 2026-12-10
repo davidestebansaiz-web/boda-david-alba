@@ -20,8 +20,14 @@ import { addSkinnedOutlines } from "./character-outline";
 import { NavigationArea } from "./navigation-area";
 import type { LineArtSettings } from "../../three-scene/scene-types";
 
-/** Prefijo de las mallas de gorro pirata de cada rig. */
-export const PIRATE_HAT_PREFIX = "gorro-pirata";
+/**
+ * Complementos que solo se ven con un idioma concreto (la malla se localiza por el prefijo de su
+ * nombre en el .glb): gorro pirata con "pi" y barba con "dw" (enano).
+ */
+export const LANGUAGE_COSTUME_PARTS = [
+  { prefix: "gorro-pirata", language: "pi" },
+  { prefix: "barba-enano", language: "dw" },
+] as const;
 const MINIMUM_CHARACTER_HEIGHT = 0.1;
 // Sin saltitos: el modelo ya trae su ciclo de caminar. Pon un valor (p. ej. 0.07) para añadirlos.
 const HOP_HEIGHT_RATIO = 0;
@@ -35,8 +41,8 @@ type CharacterManagerProps = LineArtSettings & {
   characterTemplates: Object3D[];
   groundMeshes?: Mesh[];
   numberOfGuests: number;
-  /** Muestra los gorros piratas (solo con el idioma pirata). */
-  showPirateHats: boolean;
+  /** Idioma activo: decide qué complementos se muestran. */
+  language: string;
   walkClip: AnimationClip | null;
 };
 
@@ -134,7 +140,7 @@ export function CharacterManager({
   lineColor,
   lineStrength,
   numberOfGuests,
-  showPirateHats,
+  language,
   walkClip,
 }: CharacterManagerProps) {
   const guestCount = normalizeGuestCount(numberOfGuests);
@@ -206,16 +212,16 @@ export function CharacterManager({
     };
   }, [characterTemplates, guestCount, navigationArea, walkClip]);
 
-  // Gorros: se muestran u ocultan en los invitados ya creados (y en los que se reconstruyan).
+  // Complementos: se muestran u ocultan en los invitados ya creados (y en los que se reconstruyan).
   useLayoutEffect(() => {
     guestsRef.current.forEach(({ clone }) =>
       clone.traverse((child) => {
-        if (child instanceof SkinnedMesh && child.name.startsWith(PIRATE_HAT_PREFIX)) {
-          child.visible = showPirateHats;
-        }
+        if (!(child instanceof SkinnedMesh)) return;
+        const part = LANGUAGE_COSTUME_PARTS.find(({ prefix }) => child.name.startsWith(prefix));
+        if (part) child.visible = part.language === language;
       }),
     );
-  }, [characterTemplates, guestCount, navigationArea, walkClip, showPirateHats]);
+  }, [characterTemplates, guestCount, navigationArea, walkClip, language]);
 
   // Se ejecuta tras los anteriores, así que los invitados ya existen; se repite si se reconstruyen.
   useLayoutEffect(() => {
@@ -225,7 +231,7 @@ export function CharacterManager({
       addSkinnedOutlines(clone, { color: lineColor, thickness: thickness * lineStrength }),
     );
     return () => disposers.forEach((dispose) => dispose());
-  }, [characterTemplates, guestCount, navigationArea, walkClip, showPirateHats, lineArt, lineColor, lineStrength]);
+  }, [characterTemplates, guestCount, navigationArea, walkClip, language, lineArt, lineColor, lineStrength]);
 
   useFrame((_, delta) => {
     const manager = managerRef.current;
