@@ -4,7 +4,7 @@ export const tokenFormSchema = z.object({
   token: z
     .string()
     .trim()
-    .min(1, "Introduce un token valido para continuar."),
+    .min(1, "Introduce un token válido para continuar."),
 });
 
 export type TokenFormValues = z.infer<typeof tokenFormSchema>;

@@ -20,8 +20,8 @@ export function Hero() {
       <Eyebrow>Boda Alba & David</Eyebrow>
       <HeroTitle>{title}</HeroTitle>
       <BodyText>
-        Indica rapidamente la asistencia de cada invitado asociado a tu invitacion usando el token del QR
-        o escribiendolo manualmente.
+        Indica rápidamente la asistencia de cada invitado asociado a tu invitación usando el token del QR
+        o escribiéndolo manualmente.
       </BodyText>
     </HeroContainer>
   );

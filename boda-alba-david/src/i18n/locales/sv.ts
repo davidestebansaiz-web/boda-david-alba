@@ -16,6 +16,7 @@ export const sv: Translations = {
     scene3d: "3D-scen av bröllopet",
     character3d: "3D-karaktär",
     conversations: "Konversationer",
+    loading: "Laddar",
     language: "Språk",
     pending: "Bekräftas senare",
     viewLocation: "Visa plats",
@@ -50,8 +51,6 @@ export const sv: Translations = {
     partyDetail: "Dans, kramar och mycket glädje",
     bus: "Buss",
     busDetail: "Lugn hemfärd när kvällen är slut",
-    confirmAttendance: "Svara om du kommer",
-    goToForm: "Gå till formuläret",
   },
   travel: {
     eyebrow: "Ta dig till festen",

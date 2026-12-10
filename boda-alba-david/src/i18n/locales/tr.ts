@@ -16,6 +16,7 @@ export const tr: Translations = {
     scene3d: "Düğünün 3D sahnesi",
     character3d: "3D karakter",
     conversations: "Sohbetler",
+    loading: "Yükleniyor",
     language: "Dil",
     pending: "Kesinleşecek",
     viewLocation: "Konumu gör",
@@ -50,8 +51,6 @@ export const tr: Translations = {
     partyDetail: "Dans, sarılmalar ve bol eğlence",
     bus: "Otobüs",
     busDetail: "Gecenin sonunda rahat bir dönüş",
-    confirmAttendance: "Katılımını onayla",
-    goToForm: "Forma git",
   },
   travel: {
     eyebrow: "Kutlamaya ulaşım",

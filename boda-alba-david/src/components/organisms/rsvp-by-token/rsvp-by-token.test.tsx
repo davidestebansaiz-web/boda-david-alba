@@ -98,7 +98,7 @@ describe("RsvpByToken", () => {
     const user = userEvent.setup();
     renderWithQueryClient();
 
-    await user.type(screen.getByLabelText("Token de invitacion"), "manual_token_999");
+    await user.type(screen.getByLabelText("Token de invitación"), "manual_token_999");
     await user.click(screen.getByRole("button", { name: "Validar token" }));
 
     expect(await screen.findByText("Asistencia del grupo")).toBeInTheDocument();
@@ -138,7 +138,7 @@ describe("RsvpByToken", () => {
     const user = userEvent.setup();
     renderWithQueryClient();
 
-    await user.type(screen.getByLabelText("Token de invitacion"), "token-123456789");
+    await user.type(screen.getByLabelText("Token de invitación"), "token-123456789");
     await user.click(screen.getByRole("button", { name: "Validar token" }));
 
     const attendingOptions = await screen.findAllByRole("radio", { name: "Asistiré" });
@@ -146,9 +146,9 @@ describe("RsvpByToken", () => {
 
     const notes = screen.getAllByLabelText("Nota opcional");
     await user.type(notes[1], "Llega mas tarde");
-    await user.click(screen.getByRole("button", { name: "Enviar confirmacion" }));
+    await user.click(screen.getByRole("button", { name: "Enviar confirmación" }));
 
-    expect(await screen.findByText("Confirmacion enviada")).toBeInTheDocument();
+    expect(await screen.findByText("Confirmación enviada")).toBeInTheDocument();
 
     const submitCall = fetchMock.mock.calls[1];
     expect(submitCall?.[0]).toContain("/public/invitations/token-123456789/rsvp");
@@ -180,12 +180,12 @@ describe("RsvpByToken", () => {
     const user = userEvent.setup();
     renderWithQueryClient();
 
-    await user.type(screen.getByLabelText("Token de invitacion"), "token-err-123456");
+    await user.type(screen.getByLabelText("Token de invitación"), "token-err-123456");
     await user.click(screen.getByRole("button", { name: "Validar token" }));
 
     const noteInput = await screen.findByLabelText("Nota opcional");
     await user.type(noteInput, "Intento con error");
-    await user.click(screen.getByRole("button", { name: "Enviar confirmacion" }));
+    await user.click(screen.getByRole("button", { name: "Enviar confirmación" }));
 
     await waitFor(() => {
       expect(screen.getByText("No se pudo guardar")).toBeInTheDocument();

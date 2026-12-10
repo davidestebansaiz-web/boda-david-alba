@@ -16,6 +16,7 @@ export const ko: Translations = {
     scene3d: "결혼식 3D 장면",
     character3d: "3D 캐릭터",
     conversations: "대화",
+    loading: "불러오는 중",
     language: "언어",
     pending: "확정 예정",
     viewLocation: "위치 보기",
@@ -50,8 +51,6 @@ export const ko: Translations = {
     partyDetail: "춤과 포옹, 그리고 즐거운 시간",
     bus: "버스",
     busDetail: "밤이 끝날 때 편안하게 돌아가요",
-    confirmAttendance: "참석 여부를 알려 주세요",
-    goToForm: "양식으로 이동",
   },
   travel: {
     eyebrow: "행사장 찾아오기",

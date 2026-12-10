@@ -2,10 +2,11 @@ import { useTranslation } from "../../../i18n";
 import { Canvas } from "@react-three/fiber";
 import { Suspense } from "react";
 
+import { Spinner } from "../../atoms/spinner";
 import { useSceneState } from "../three-scene/use-scene-state";
 import { CharacterCameraControls } from "./character-camera-controls";
 import { CharacterModel, type CharacterModelVariant } from "./character-model";
-import { CharacterSceneSection, LoadingMessage } from "./styles";
+import { CanvasFade, CharacterSceneSection } from "./styles";
 
 export type CharacterFacing = "left" | "right";
 
@@ -43,7 +44,8 @@ export function Character({ facing = "right", model = "personaje" }: CharacterPr
 
   return (
     <CharacterSceneSection aria-label={t("common.character3d")}>
-      <LoadingMessage $isLoaded={isLoaded} role="status">Cargando personaje</LoadingMessage>
+      <Spinner size="1.5rem" visible={!isLoaded} />
+      <CanvasFade $visible={isLoaded}>
       <Canvas
         camera={{ position: [0, 0, 5], fov: 40, near: 0.1, far: 100 }}
         dpr={[1, 2]}
@@ -55,6 +57,7 @@ export function Character({ facing = "right", model = "personaje" }: CharacterPr
         </Suspense>
         {cameraTarget && <CharacterCameraControls initialTarget={cameraTarget} />}
       </Canvas>
+      </CanvasFade>
     </CharacterSceneSection>
   );
 }

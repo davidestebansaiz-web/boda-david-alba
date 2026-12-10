@@ -21,7 +21,7 @@ export function TokenForm({
 }: TokenFormProps) {
   return (
     <FormContainer onSubmit={onSubmit}>
-      <Label htmlFor="token-input">Token de invitacion</Label>
+      <Label htmlFor="token-input">Token de invitación</Label>
       <Input
         id="token-input"
         type="text"

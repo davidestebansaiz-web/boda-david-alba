@@ -14,6 +14,7 @@ export const es = {
     scene3d: "Escena 3D de la boda",
     character3d: "Personaje 3D",
     conversations: "Conversaciones",
+    loading: "Cargando",
     language: "Idioma",
     pending: "Por confirmar",
     viewLocation: "Ver ubicación",
@@ -31,7 +32,7 @@ export const es = {
     alba1Venue: "La barraca del Palmar",
     alba1After: "»",
     david2: "Ya sé que no esperabais que yo me casara",
-    alba2: "A mi no me mires, que me lo has pedido tú sin coacciones",
+    alba2: "A mí no me mires, que me lo has pedido tú sin coacciones",
   },
   schedule: {
     eyebrow: "El plan del día",
@@ -48,8 +49,6 @@ export const es = {
     partyDetail: "Baile, abrazos y muchas ganas de pasarlo bien",
     bus: "Autobús",
     busDetail: "Vuelta con tranquilidad al final de la noche",
-    confirmAttendance: "Confirma tu asistencia",
-    goToForm: "Ir al formulario",
   },
   travel: {
     eyebrow: "Llegar a la celebración",

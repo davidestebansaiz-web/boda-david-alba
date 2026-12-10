@@ -1,11 +1,7 @@
 import { useTranslation } from "../../../i18n";
-import { PillLink } from "../../atoms/pill-button";
 import { Panel } from "../../atoms/panel";
-import { ATTENDANCE_FORM_URL } from "../../../shared/wedding-data";
 import { SectionEyebrow, SectionHeading } from "../../atoms/section-heading";
 import {
-  FooterScript,
-  ScheduleFooter,
   ScheduleScroll,
   Timeline,
   TimelineItem,
@@ -43,10 +39,6 @@ export function WeddingSchedule() {
           ))}
         </Timeline>
       </ScheduleScroll>
-      <ScheduleFooter>
-        <FooterScript>{t("schedule.confirmAttendance")}</FooterScript>
-        <PillLink href={ATTENDANCE_FORM_URL}>{t("schedule.goToForm")}</PillLink>
-      </ScheduleFooter>
     </Panel>
   );
 }

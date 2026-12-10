@@ -128,7 +128,7 @@ export const useRsvpByToken = (): UseRsvpByTokenResult => {
 
   const submitInvitees = async (values: InviteeFormValues): Promise<void> => {
     if (!tokenContext) {
-      setErrorMessage("No hay un token validado para enviar la confirmacion.");
+      setErrorMessage("No hay un token validado para enviar la confirmación.");
       setView("token");
       return;
     }
@@ -144,7 +144,7 @@ export const useRsvpByToken = (): UseRsvpByTokenResult => {
       updateSuccessFlag(true);
       setView("success");
     } catch (error: unknown) {
-      const message = isErrorWithMessage(error) ? error.message : "No se pudo enviar la confirmacion.";
+      const message = isErrorWithMessage(error) ? error.message : "No se pudo enviar la confirmación.";
       setErrorMessage(message);
       setView("guest-form");
     }

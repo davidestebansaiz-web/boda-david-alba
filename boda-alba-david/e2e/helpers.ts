@@ -34,7 +34,16 @@ const loaded = new WeakSet<Page>();
 async function waitLoaded(page: Page): Promise<void> {
   await expect(page.getByTestId("view-inicio").or(page.locator('[data-view]').first()).first())
     .toBeAttached({ timeout: 240_000 });
-  await expect(page.getByText("Cargando personaje")).toHaveCount(0, { timeout: 240_000 }).catch(() => undefined);
+  // Los spinners de carga permanecen en el DOM pero se desvanecen (opacity 0) al terminar.
+  await page
+    .waitForFunction(
+      () => [...document.querySelectorAll('[role="status"][aria-label]')].every(
+        (el) => getComputedStyle(el).opacity === "0",
+      ),
+      undefined,
+      { timeout: 240_000 },
+    )
+    .catch(() => undefined);
   await page.waitForTimeout(1500);
 }
 

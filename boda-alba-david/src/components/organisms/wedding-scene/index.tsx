@@ -3,14 +3,15 @@ import { Canvas } from "@react-three/fiber";
 import { EffectComposer, Pixelation } from "@react-three/postprocessing";
 import { Suspense } from "react";
 
+import { Spinner } from "../../atoms/spinner";
 import type { ViewId } from "../../../uses/views";
 import { useSceneState } from "../three-scene/use-scene-state";
 import { WeddingCameraControls } from "./wedding-camera-controls";
 import { WEDDING_CAMERA_POSITION, WEDDING_CAMERA_ZOOM } from "./wedding-camera-settings";
 import { WeddingModel } from "./wedding-model";
 import {
+  CanvasFade,
   GuiContainer,
-  LoadingMessage,
   SceneSection,
 } from "./styles";
 
@@ -55,8 +56,9 @@ export function WeddingScene({ numberOfGuests, viewId }: WeddingSceneProps) {
 
   return (
     <SceneSection aria-label={t("common.scene3d")}>
-      <LoadingMessage $isLoaded={isLoaded} role="status">Cargando escena</LoadingMessage>
+      <Spinner visible={!isLoaded} />
       <GuiContainer ref={guiContainerRef} />
+      <CanvasFade $visible={isLoaded}>
       <Canvas
         camera={{
           position: WEDDING_CAMERA_POSITION,
@@ -91,6 +93,7 @@ export function WeddingScene({ numberOfGuests, viewId }: WeddingSceneProps) {
           />
         )}
       </Canvas>
+      </CanvasFade>
     </SceneSection>
   );
 }

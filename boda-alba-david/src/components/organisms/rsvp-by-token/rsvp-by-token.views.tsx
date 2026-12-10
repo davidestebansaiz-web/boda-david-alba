@@ -13,7 +13,7 @@ type RsvpController = UseRsvpByTokenResult;
 export function RsvpSuccessView({ onReset }: { onReset: () => void }) {
   return (
     <Card aria-live="polite">
-      <Heading>Confirmacion enviada</Heading>
+      <Heading>Confirmación enviada</Heading>
       <CardSubtitle>Gracias. Hemos guardado correctamente la asistencia de tu grupo.</CardSubtitle>
       <Button type="button" onClick={onReset}>Registrar otro token</Button>
     </Card>
@@ -85,7 +85,7 @@ export function GuestRsvpView({ controller }: { controller: RsvpController }) {
           disabled={controller.isSubmittingInvitees}
           $isLoading={controller.isSubmittingInvitees}
         >
-          {controller.isSubmittingInvitees ? "Enviando..." : "Enviar confirmacion"}
+          {controller.isSubmittingInvitees ? "Enviando..." : "Enviar confirmación"}
         </Button>
       </FormContainer>
     </Card>

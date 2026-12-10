@@ -16,6 +16,7 @@ export const en: Translations = {
     scene3d: "3D wedding scene",
     character3d: "3D character",
     conversations: "Conversations",
+    loading: "Loading",
     language: "Language",
     pending: "To be confirmed",
     viewLocation: "View location",
@@ -50,8 +51,6 @@ export const en: Translations = {
     partyDetail: "Dancing, hugs and lots of fun",
     bus: "Bus",
     busDetail: "A calm ride back at the end of the night",
-    confirmAttendance: "Confirm your attendance",
-    goToForm: "Go to the form",
   },
   travel: {
     eyebrow: "Getting to the celebration",

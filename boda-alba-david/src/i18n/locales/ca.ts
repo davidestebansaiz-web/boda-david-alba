@@ -16,6 +16,7 @@ export const ca: Translations = {
     scene3d: "Escena 3D del casament",
     character3d: "Personatge 3D",
     conversations: "Converses",
+    loading: "Carregant",
     language: "Idioma",
     pending: "Per confirmar",
     viewLocation: "Veure ubicació",
@@ -50,8 +51,6 @@ export const ca: Translations = {
     partyDetail: "Ball, abraçades i moltes ganes de passar-ho bé",
     bus: "Autobús",
     busDetail: "Tornada tranquil·la al final de la nit",
-    confirmAttendance: "Confirma la teua assistència",
-    goToForm: "Anar al formulari",
   },
   travel: {
     eyebrow: "Arribar a la celebració",
