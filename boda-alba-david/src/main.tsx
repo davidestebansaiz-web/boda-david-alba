@@ -4,13 +4,16 @@ import { createRoot } from "react-dom/client";
 
 import App from "./app";
 import { appQueryClient } from "./shared/query-client";
+import { I18nProvider } from "./i18n";
 import { GlobalStyle } from "./shared/global-style";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={appQueryClient}>
       <GlobalStyle />
-      <App />
+      <I18nProvider>
+        <App />
+      </I18nProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

@@ -1,12 +1,14 @@
+import { useTranslation } from "../../../i18n";
 import { SectionEyebrow, SectionHeading } from "../../atoms/section-heading";
 import { SoundtrackLead, SoundtrackPanel, SpotifyEmbed } from "./styles";
 
 export function WeddingSoundtrack() {
+  const { t } = useTranslation();
   return (
     <SoundtrackPanel aria-labelledby="music-title" data-scrollable data-testid="soundtrack-panel">
-      <SectionEyebrow>La banda sonora</SectionEyebrow>
-      <SectionHeading id="music-title">Las canciones de nuestra boda</SectionHeading>
-      <SoundtrackLead>Dale al play y empieza a calentar motores para la celebración.</SoundtrackLead>
+      <SectionEyebrow>{t("soundtrack.eyebrow")}</SectionEyebrow>
+      <SectionHeading id="music-title">{t("soundtrack.title")}</SectionHeading>
+      <SoundtrackLead>{t("soundtrack.lead")}</SoundtrackLead>
       <SpotifyEmbed
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
         allowFullScreen
@@ -14,7 +16,7 @@ export function WeddingSoundtrack() {
         height="352"
         loading="lazy"
         src="https://open.spotify.com/embed/playlist/4nV31azfDqCx8EE4YHHMT4?utm_source=generator&si=91cf6bc756c04dc9"
-        title="Playlist de la boda de Alba y David"
+        title={t("soundtrack.embedTitle")}
         width="100%"
       />
     </SoundtrackPanel>

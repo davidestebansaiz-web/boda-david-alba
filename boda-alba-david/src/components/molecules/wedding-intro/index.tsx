@@ -1,13 +1,15 @@
+import { useTranslation } from "../../../i18n";
 import { IntroConnector, IntroEyebrow, IntroSection, IntroSubtitle, IntroTitle } from "./styles";
 
 export function WeddingIntro() {
+  const { t } = useTranslation();
   return (
     <IntroSection aria-labelledby="wedding-title">
-      <IntroEyebrow>¡Nos casamos!</IntroEyebrow>
+      <IntroEyebrow>{t("intro.eyebrow")}</IntroEyebrow>
       <IntroTitle id="wedding-title">
-        Alba <IntroConnector>y</IntroConnector> David
+        Alba <IntroConnector>{t("intro.and")}</IntroConnector> David
       </IntroTitle>
-      <IntroSubtitle>Estamos deseando que lo podamos celebrar juntos.</IntroSubtitle>
+      <IntroSubtitle>{t("intro.subtitle")}</IntroSubtitle>
     </IntroSection>
   );
 }

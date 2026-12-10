@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../i18n";
 import { Canvas } from "@react-three/fiber";
 import { EffectComposer, Pixelation } from "@react-three/postprocessing";
 import { Suspense } from "react";
@@ -42,6 +43,7 @@ type WeddingSceneProps = {
 };
 
 export function WeddingScene({ numberOfGuests, viewId }: WeddingSceneProps) {
+  const { t } = useTranslation();
   const {
     cameraTarget,
     effects,
@@ -52,7 +54,7 @@ export function WeddingScene({ numberOfGuests, viewId }: WeddingSceneProps) {
   } = useSceneState();
 
   return (
-    <SceneSection aria-label="Escena 3D de la boda">
+    <SceneSection aria-label={t("common.scene3d")}>
       <LoadingMessage $isLoaded={isLoaded} role="status">Cargando escena</LoadingMessage>
       <GuiContainer ref={guiContainerRef} />
       <Canvas

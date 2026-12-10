@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../i18n";
 import { useState } from "react";
 
 import { ATTENDANCE_FORM_URL, CONTACTS, HONEYMOON_IBAN } from "../../../shared/wedding-data";
@@ -21,6 +22,7 @@ import {
 } from "./styles";
 
 export function WeddingAttendance() {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   const copyIban = async () => {
@@ -35,22 +37,22 @@ export function WeddingAttendance() {
 
   return (
     <AttendancePanel aria-labelledby="attendance-title" data-scrollable data-testid="attendance-panel">
-      <ScriptHeading id="attendance-title">Confirma tu asistencia</ScriptHeading>
-      <p>Cuéntanos si vienes para que podamos tener tu sitio preparado.</p>
-      <PillLink href={ATTENDANCE_FORM_URL}>Ir al formulario de asistencia</PillLink>
+      <ScriptHeading id="attendance-title">{t("attendance.title")}</ScriptHeading>
+      <p>{t("attendance.lead")}</p>
+      <PillLink href={ATTENDANCE_FORM_URL}>{t("attendance.goToForm")}</PillLink>
 
       <Divider aria-hidden="true" />
-      <SubScript>Y por si quisieras ayudarnos con la luna de miel</SubScript>
-      <IbanButton aria-label="Copiar IBAN" onClick={copyIban} type="button">
+      <SubScript>{t("attendance.honeymoon")}</SubScript>
+      <IbanButton aria-label={t("attendance.copyIban")} onClick={copyIban} type="button">
         <span>
           <IbanLabel>IBAN</IbanLabel>
           <IbanValue>{HONEYMOON_IBAN}</IbanValue>
-          <IbanHint aria-live="polite">{copied ? "¡Copiado!" : "Toca para copiar"}</IbanHint>
+          <IbanHint aria-live="polite">{copied ? t("attendance.copied") : t("attendance.tapToCopy")}</IbanHint>
         </span>
       </IbanButton>
 
       <Divider aria-hidden="true" />
-      <SubScript as="h3">Contactos</SubScript>
+      <SubScript as="h3">{t("attendance.contacts")}</SubScript>
       <ContactList>
         {CONTACTS.map((contact) => (
           <ContactCard key={contact.name}>

@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../i18n";
 import { Canvas } from "@react-three/fiber";
 import { Suspense } from "react";
 
@@ -37,10 +38,11 @@ type CharacterProps = {
 };
 
 export function Character({ facing = "right", model = "personaje" }: CharacterProps) {
+  const { t } = useTranslation();
   const { cameraTarget, effects, isLoaded, handleModelLoaded } = useSceneState();
 
   return (
-    <CharacterSceneSection aria-label="Personaje 3D">
+    <CharacterSceneSection aria-label={t("common.character3d")}>
       <LoadingMessage $isLoaded={isLoaded} role="status">Cargando personaje</LoadingMessage>
       <Canvas
         camera={{ position: [0, 0, 5], fov: 40, near: 0.1, far: 100 }}

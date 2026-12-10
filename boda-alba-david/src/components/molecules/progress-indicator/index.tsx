@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../i18n";
 import { ProgressThumb, ProgressTrack } from "./styles";
 
 type ProgressIndicatorProps = {
@@ -6,9 +7,10 @@ type ProgressIndicatorProps = {
 };
 
 export function ProgressIndicator({ activeIndex, total }: ProgressIndicatorProps) {
+  const { t } = useTranslation();
   return (
     <ProgressTrack
-      aria-label="Progreso de la invitación"
+      aria-label={t("common.progress")}
       aria-valuemax={total}
       aria-valuemin={1}
       aria-valuenow={activeIndex + 1}

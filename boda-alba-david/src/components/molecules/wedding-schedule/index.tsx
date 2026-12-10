@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../i18n";
 import { PillLink } from "../../atoms/pill-button";
 import { Panel } from "../../atoms/panel";
 import { ATTENDANCE_FORM_URL } from "../../../shared/wedding-data";
@@ -14,36 +15,37 @@ import {
 } from "./styles";
 
 const WEDDING_SCHEDULE = [
-  { title: "Recepción", detail: "Bienvenida y llegada de invitados", time: "12:00" },
-  { title: "Ceremonia", detail: "El momento de decir «sí, quiero»", time: "12:30" },
-  { title: "Cóctel", detail: "Brindis, música y algo rico para compartir", time: "13:30" },
-  { title: "Comida", detail: "Nos sentamos a celebrar alrededor de la mesa", time: "15:30" },
-  { title: "Fiesta", detail: "Baile, abrazos y muchas ganas de pasarlo bien", time: "17:00" },
-  { title: "Autobús", detail: "Vuelta con tranquilidad al final de la noche", time: "Por confirmar" },
-];
+  { id: "reception", title: "schedule.reception", detail: "schedule.receptionDetail", time: "12:00" },
+  { id: "ceremony", title: "schedule.ceremony", detail: "schedule.ceremonyDetail", time: "12:30" },
+  { id: "cocktail", title: "schedule.cocktail", detail: "schedule.cocktailDetail", time: "13:30" },
+  { id: "lunch", title: "schedule.lunch", detail: "schedule.lunchDetail", time: "15:30" },
+  { id: "party", title: "schedule.party", detail: "schedule.partyDetail", time: "17:00" },
+  { id: "bus", title: "schedule.bus", detail: "schedule.busDetail", time: null },
+] as const;
 
 export function WeddingSchedule() {
+  const { t } = useTranslation();
   return (
     <Panel aria-labelledby="schedule-title" data-testid="schedule-panel">
-      <SectionEyebrow>El plan del día</SectionEyebrow>
-      <SectionHeading id="schedule-title">Horarios</SectionHeading>
+      <SectionEyebrow>{t("schedule.eyebrow")}</SectionEyebrow>
+      <SectionHeading id="schedule-title">{t("schedule.title")}</SectionHeading>
       <ScheduleScroll data-scrollable data-testid="schedule-scroll">
         <Timeline>
           {WEDDING_SCHEDULE.map((item) => (
-            <TimelineItem key={item.title}>
+            <TimelineItem key={item.id}>
               <TimelineMarker aria-hidden="true" />
               <div>
-                <TimelineLabel>{item.title}</TimelineLabel>
-                <p>{item.detail}</p>
+                <TimelineLabel>{t(item.title)}</TimelineLabel>
+                <p>{t(item.detail)}</p>
               </div>
-              <TimelineTime>{item.time}</TimelineTime>
+              <TimelineTime>{item.time ?? t("common.pending")}</TimelineTime>
             </TimelineItem>
           ))}
         </Timeline>
       </ScheduleScroll>
       <ScheduleFooter>
-        <FooterScript>Confirma tu asistencia</FooterScript>
-        <PillLink href={ATTENDANCE_FORM_URL}>Ir al formulario</PillLink>
+        <FooterScript>{t("schedule.confirmAttendance")}</FooterScript>
+        <PillLink href={ATTENDANCE_FORM_URL}>{t("schedule.goToForm")}</PillLink>
       </ScheduleFooter>
     </Panel>
   );

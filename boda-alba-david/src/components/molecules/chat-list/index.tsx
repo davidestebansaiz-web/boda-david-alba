@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../i18n";
 import Chat, { type ChatProps } from "../chat";
 import { ChatListContainer } from "./styles";
 
@@ -11,8 +12,9 @@ type ChatListProps = {
 };
 
 export default function ChatList({ options, className }: ChatListProps) {
+  const { t } = useTranslation();
   return (
-    <ChatListContainer className={className} aria-label="Conversaciones">
+    <ChatListContainer className={className} aria-label={t("common.conversations")}>
       {options.map(({ id, ...chatProps }) => <Chat key={id} {...chatProps} />)}
     </ChatListContainer>
   );

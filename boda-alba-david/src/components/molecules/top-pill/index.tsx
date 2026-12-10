@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../i18n";
 import { Hearts, TopPillContainer } from "./styles";
 
 function Heart() {
@@ -9,6 +10,7 @@ function Heart() {
 }
 
 export function TopPill() {
+  const { t } = useTranslation();
   return (
     <TopPillContainer data-testid="top-pill">
       <Hearts aria-hidden="true">
@@ -16,7 +18,7 @@ export function TopPill() {
         <Heart />
         <Heart />
       </Hearts>
-      <span>Alba &amp; David</span>
+      <span>{t("topPill.names")}</span>
     </TopPillContainer>
   );
 }

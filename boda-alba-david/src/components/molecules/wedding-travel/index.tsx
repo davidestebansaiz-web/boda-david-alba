@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../i18n";
 import { HOTELS, PARKING_URL } from "../../../shared/wedding-data";
 import { Panel } from "../../atoms/panel";
 import { SectionEyebrow, SectionHeading } from "../../atoms/section-heading";
@@ -21,21 +22,22 @@ import {
 } from "./styles";
 
 const BUS_LEGS = [
-  { symbol: "→", title: "Ida", route: "Valencia → La barraca del Palmar" },
-  { symbol: "←", title: "Vuelta", route: "La barraca del Palmar → Valencia" },
-];
+  { symbol: "→", title: "travel.outbound", route: "travel.routeOutbound" },
+  { symbol: "←", title: "travel.inbound", route: "travel.routeInbound" },
+] as const;
 
 export function WeddingTravel() {
+  const { t } = useTranslation();
   return (
     <Panel aria-labelledby="travel-title" data-testid="travel-panel">
-      <SectionEyebrow>Llegar a la celebración</SectionEyebrow>
-      <SectionHeading id="travel-title">Cómo llegar</SectionHeading>
+      <SectionEyebrow>{t("travel.eyebrow")}</SectionEyebrow>
+      <SectionHeading id="travel-title">{t("travel.title")}</SectionHeading>
       <TravelScroll data-scrollable data-testid="travel-scroll">
         <TravelBlock>
           <TravelHeader>
             <div>
-              <TravelTitle>Autobús</TravelTitle>
-              <Detail>Salida desde Valencia, de ida y de vuelta</Detail>
+              <TravelTitle>{t("travel.bus")}</TravelTitle>
+              <Detail>{t("travel.busDetail")}</Detail>
             </div>
           </TravelHeader>
           <BusLegs>
@@ -43,16 +45,16 @@ export function WeddingTravel() {
               <BusLeg key={leg.title}>
                 <BusLegHeader>
                   <span aria-hidden="true">{leg.symbol}</span>
-                  <h4>{leg.title}</h4>
+                  <h4>{t(leg.title)}</h4>
                 </BusLegHeader>
-                <Detail>{leg.route}</Detail>
+                <Detail>{t(leg.route)}</Detail>
                 <BusRow>
-                  <span>Punto de recogida</span>
-                  <PendingChip>Por confirmar</PendingChip>
+                  <span>{t("travel.pickupPoint")}</span>
+                  <PendingChip>{t("common.pending")}</PendingChip>
                 </BusRow>
                 <BusRow>
-                  <span>Horario de recogida</span>
-                  <PendingChip>Por confirmar</PendingChip>
+                  <span>{t("travel.pickupTime")}</span>
+                  <PendingChip>{t("common.pending")}</PendingChip>
                 </BusRow>
               </BusLeg>
             ))}
@@ -64,14 +66,14 @@ export function WeddingTravel() {
         <TravelBlock>
           <TravelHeader>
             <div>
-              <TravelTitle>En coche</TravelTitle>
-              <Detail>Si prefieres venir por tu cuenta</Detail>
+              <TravelTitle>{t("travel.car")}</TravelTitle>
+              <Detail>{t("travel.carDetail")}</Detail>
             </div>
           </TravelHeader>
           <ParkingCard>
-            <Subtitle>Parking</Subtitle>
+            <Subtitle>{t("travel.parking")}</Subtitle>
             <LocationLink href={PARKING_URL} rel="noopener noreferrer" target="_blank">
-              Ver ubicación
+              {t("common.viewLocation")}
             </LocationLink>
           </ParkingCard>
         </TravelBlock>
@@ -81,8 +83,8 @@ export function WeddingTravel() {
         <TravelBlock>
           <TravelHeader>
             <div>
-              <TravelTitle>Hoteles</TravelTitle>
-              <Detail>Recomendados para alojarte</Detail>
+              <TravelTitle>{t("travel.hotels")}</TravelTitle>
+              <Detail>{t("travel.hotelsDetail")}</Detail>
             </div>
           </TravelHeader>
           <HotelList>
@@ -90,7 +92,7 @@ export function WeddingTravel() {
               <HotelItem key={hotel.name}>
                 <Subtitle>{hotel.name}</Subtitle>
                 <LocationLink href={hotel.url} rel="noopener noreferrer" target="_blank">
-                  Ver ubicación
+                  {t("common.viewLocation")}
                 </LocationLink>
               </HotelItem>
             ))}

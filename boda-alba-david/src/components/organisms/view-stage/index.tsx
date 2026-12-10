@@ -1,8 +1,10 @@
+import { useTranslation } from "../../../i18n";
 import type { ReactNode } from "react";
 
 import { useViewNavigation } from "../../../uses/view-navigation-context";
 import { VIEWS, type ViewId } from "../../../uses/views";
 import { BottomMenu } from "../../molecules/bottom-menu";
+import { LanguageSelector } from "../../molecules/language-selector";
 import { ProgressIndicator } from "../../molecules/progress-indicator";
 import { TopPill } from "../../molecules/top-pill";
 import { WeddingAttendance } from "../../molecules/wedding-attendance";
@@ -30,6 +32,7 @@ type ViewStageProps = {
 /** Capas del escenario: escena 3D, velo translúcido, contenido de la vista y cromo fijo. */
 export function ViewStage({ numberOfGuests }: ViewStageProps) {
   const { activeIndex, activeView, previousIndex, direction, goTo } = useViewNavigation();
+  const { t } = useTranslation();
 
   return (
     <>
@@ -59,10 +62,11 @@ export function ViewStage({ numberOfGuests }: ViewStageProps) {
         })}
       </ViewLayer>
       <TopPill />
+      <LanguageSelector />
       <ProgressIndicator activeIndex={activeIndex} total={VIEWS.length} />
       <BottomMenu activeIndex={activeIndex} onSelect={goTo} />
       <VisuallyHidden aria-live="polite" role="status">
-        {`Vista: ${activeView.label}`}
+        {t("common.viewStatus", { view: t(`views.${activeView.id}`) })}
       </VisuallyHidden>
     </>
   );
