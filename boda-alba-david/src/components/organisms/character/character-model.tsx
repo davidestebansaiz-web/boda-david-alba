@@ -16,6 +16,17 @@ const CHARACTER_MODEL_URLS = {
   personaje: characterUrl,
   personaje2: character2Url,
 } as const;
+// Ajuste del tamaño de cada cabeza en el encuadre: la de Alba (con pelo) tiene la cara más
+// pequeña que la de David y, con el mismo encuadre, se veía menor.
+const MODEL_VIEW_SCALE: Record<keyof typeof CHARACTER_MODEL_URLS, number> = {
+  personaje: 1,
+  personaje2: 1.05,
+};
+// Desplazamiento vertical de la cabeza en el encuadre (unidades del mundo; negativo = más abajo).
+const MODEL_VIEW_OFFSET_Y: Record<keyof typeof CHARACTER_MODEL_URLS, number> = {
+  personaje: 0,
+  personaje2: -0.15,
+};
 const SPEAKING_SHAPE_KEY = "habla";
 const WINKING_SHAPE_KEY = "guino";
 const MORPH_MIN = 0.2;
@@ -107,6 +118,7 @@ export function CharacterModel({
 }: CharacterModelProps) {
   const gltf = useLoader(GLTFLoader, CHARACTER_MODEL_URLS[model]);
   const groupRef = useRef<Group>(null);
+  const viewScale = MODEL_VIEW_SCALE[model];
   const swayPhase = useMemo(() => Math.random() * Math.PI * 2, []);
   const reduceMotion = useMemo(
     () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
@@ -122,7 +134,8 @@ export function CharacterModel({
       0,
     );
 
-    return { ...normalizedModel, headCenter, lineArtMeshes: normalizedModel.meshes };
+    const headOffset = normalizedModel.size.y * normalizedModel.scale * HEAD_CAMERA_TARGET_RATIO;
+    return { ...normalizedModel, headCenter, headOffset, lineArtMeshes: normalizedModel.meshes };
   }, [gltf.scene]);
   const morphInfluences = useMemo(() => {
     const speaking: MorphInfluence[] = [];
@@ -154,7 +167,8 @@ export function CharacterModel({
       const sway = reduceMotion ? 0 : Math.sin((elapsedTime / SWAY_PERIOD) * Math.PI * 2 + swayPhase) * SWAY_ANGLE;
       groupRef.current.rotation.y = FACING_ROTATION[facing] + sway;
       const bob = reduceMotion ? 0 : Math.sin((elapsedTime / FLOAT_PERIOD) * Math.PI * 2 + swayPhase) * FLOAT_AMPLITUDE;
-      groupRef.current.position.y = MODEL_Y_POSITION + bob;
+      // Se escala respecto a la cabeza (el punto que mira la cámara), no respecto a los pies.
+      groupRef.current.position.y = MODEL_Y_POSITION + preparedModel.headOffset * (1 - viewScale) + MODEL_VIEW_OFFSET_Y[model] + bob;
     }
     let speechState = speechStateRef.current
       ?? createSpeechState(Math.random() > 0.35, elapsedTime);
@@ -238,7 +252,7 @@ export function CharacterModel({
     <group
       ref={groupRef}
       position={[0, MODEL_Y_POSITION, 0]}
-      scale={preparedModel.scale}
+      scale={preparedModel.scale * viewScale}
     >
       <primitive object={preparedModel.model} />
       {lineArt && preparedModel.meshes.map((mesh) => (

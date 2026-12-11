@@ -111,16 +111,28 @@ export const ContactCard = styled.article`
 `;
 
 export const ContactAvatar = styled.div`
+  position: relative;
   flex: none;
   width: 4rem;
   height: 4rem;
-  overflow: hidden;
-  background: var(--color-orange);
-  border-radius: 50%;
+
+  /* El círculo naranja es solo un fondo: la cabeza lo desborda sin recortarse. */
+  &::before {
+    position: absolute;
+    inset: -0.3rem;
+    background: var(--color-orange);
+    border-radius: 50%;
+    content: "";
+  }
 
   > section {
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 130%;
+    height: 130%;
+    overflow: visible;
+    transform: translate(-50%, -50%);
   }
 `;
 

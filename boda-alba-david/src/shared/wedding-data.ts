@@ -7,7 +7,7 @@ export const HONEYMOON_IBAN = "ES21 0081 7400 2900 0177 3787";
 
 export const CONTACTS = [
   { name: "David Esteban Saiz", phone: "679 160 982", tel: "+34679160982", facing: "right", model: "personaje" },
-  { name: "Alba Sánchez Chaves", phone: "627 723 848", tel: "+34627723848", facing: "left", model: "personaje2" },
+  { name: "Alba Sánchez Chaves", phone: "627 723 848", tel: "+34627723848", facing: "right", model: "personaje2" },
 ] as const;
 
 export const PARKING_URL = "https://maps.app.goo.gl/5DsBiNkouoofD13o6";
