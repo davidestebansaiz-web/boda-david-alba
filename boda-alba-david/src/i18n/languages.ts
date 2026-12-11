@@ -9,9 +9,9 @@ import { tr } from "./locales/tr";
 
 export const LANGUAGES = [
   { code: "es", name: "Español", htmlLang: "es" },
+  { code: "ca", name: "Valencià", htmlLang: "ca-valencia" },
   { code: "en", name: "English", htmlLang: "en" },
   { code: "tr", name: "Türkçe", htmlLang: "tr" },
-  { code: "ca", name: "Valencià", htmlLang: "ca-valencia" },
   { code: "ko", name: "한국어", htmlLang: "ko" },
   { code: "sv", name: "Svenska", htmlLang: "sv" },
   { code: "dw", name: "Khuzdul", htmlLang: "art-x-khuzdul" },
