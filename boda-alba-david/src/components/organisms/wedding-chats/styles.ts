@@ -7,8 +7,6 @@ export const WeddingChatsSection = styled.section`
   flex-direction: column;
   gap: 1.3rem;
   width: min(100%, 38.75rem);
-  min-height: 0;
-  max-height: 100%;
   margin-top: 2.5rem;
   margin-right: auto;
   margin-left: 1.75rem;
