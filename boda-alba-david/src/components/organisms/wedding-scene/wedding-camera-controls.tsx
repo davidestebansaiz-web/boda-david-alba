@@ -34,6 +34,17 @@ const POINTER_SMOOTHING = 5;
 const VIEW_DAMPING = 4;
 const MOBILE_MAX_WIDTH = 640;
 
+// En Inicio, con ventanas verticales (móviles y tabletas en vertical) la isla es más ancha que
+// alta, así que el zoom se calcula por el ancho (no por el alto) para que ocupe siempre casi todo
+// el ancho. 390 es el ancho para el que se calibró el zoom móvil.
+const PORTRAIT_HOME_MAX_WIDTH = 1100;
+const PORTRAIT_HOME_REFERENCE_WIDTH = 390;
+const PORTRAIT_HOME_SCALE_RANGE: [number, number] = [0.85, 2.8];
+
+function isPortraitHome(viewId: ViewId, width: number, height: number): boolean {
+  return viewId === "inicio" && height > width && width <= PORTRAIT_HOME_MAX_WIDTH;
+}
+
 function presetFor(viewId: ViewId, width: number): ViewCameraPreset {
   const presets = VIEW_CAMERA_PRESETS[viewId];
   return width <= MOBILE_MAX_WIDTH ? presets.mobile : presets.desktop;
@@ -282,7 +293,11 @@ export function WeddingCameraControls({
     const pointer = pointerPositionRef.current.lerp(pointerTargetRef.current, smoothing);
 
     // Zoom y punto de mira se acercan (amortiguados) al encuadre de la vista activa.
-    const preset = presetFor(viewIdRef.current, size.width);
+    const portraitHome = isPortraitHome(viewIdRef.current, size.width, size.height);
+    const preset = portraitHome ? VIEW_CAMERA_PRESETS.inicio.mobile : presetFor(viewIdRef.current, size.width);
+    const zoomScale = portraitHome
+      ? MathUtils.clamp(size.width / PORTRAIT_HOME_REFERENCE_WIDTH, ...PORTRAIT_HOME_SCALE_RANGE)
+      : computeViewportScale(size.width, size.height);
     const viewSmoothing = hasSnappedRef.current ? 1 - Math.exp(-VIEW_DAMPING * delta) : 1;
     hasSnappedRef.current = true;
     const target = currentTargetRef.current.lerp(
@@ -293,7 +308,7 @@ export function WeddingCameraControls({
       const camera = controls.object;
       camera.zoom = MathUtils.lerp(
         camera.zoom,
-        preset.zoom * computeViewportScale(size.width, size.height),
+        preset.zoom * zoomScale,
         viewSmoothing,
       );
       camera.updateProjectionMatrix();
