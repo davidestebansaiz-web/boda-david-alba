@@ -20,7 +20,7 @@ type ViewCameraPresets = Record<ViewId, { desktop: ViewCameraPreset; mobile: Vie
 export const VIEW_CAMERA_PRESETS: ViewCameraPresets = {
   inicio: {
     desktop: { zoom: 168, target: [-0.3, -0.98, -0.35] },
-    mobile: { zoom: 156, target: [-0.14, -1.32, -0.23] },
+    mobile: { zoom: 156, target: [-0.14, -1.12, -0.23] },
   },
   mensajes: {
     desktop: { zoom: 410, target: [-0.71, -1.32, 0.37] },
