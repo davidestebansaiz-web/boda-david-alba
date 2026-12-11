@@ -33,7 +33,7 @@ const MINIMUM_CHARACTER_HEIGHT = 0.1;
 const HOP_HEIGHT_RATIO = 0;
 const WALK_ANIMATION_SPEED = 0.7;
 const WALK_ANIMATION_SMOOTHING = 10;
-const OUTLINE_THICKNESS_RATIO = 0.006;
+const OUTLINE_THICKNESS_RATIO = 0.009;
 
 type CharacterManagerProps = LineArtSettings & {
   area: Mesh;
