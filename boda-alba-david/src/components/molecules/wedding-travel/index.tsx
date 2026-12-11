@@ -17,9 +17,11 @@ import {
   Subtitle,
   TravelBlock,
   TravelHeader,
+  TravelIcon,
   TravelScroll,
   TravelTitle,
 } from "./styles";
+import { BusIcon, CarIcon, HotelIcon, MapPinIcon } from "./icons";
 
 const BUS_LEGS = [
   { symbol: "→", title: "travel.outbound", route: "travel.routeOutbound" },
@@ -35,6 +37,9 @@ export function WeddingTravel() {
       <TravelScroll data-scrollable data-testid="travel-scroll">
         <TravelBlock>
           <TravelHeader>
+            <TravelIcon>
+              <BusIcon />
+            </TravelIcon>
             <div>
               <TravelTitle>{t("travel.bus")}</TravelTitle>
               <Detail>{t("travel.busDetail")}</Detail>
@@ -65,6 +70,9 @@ export function WeddingTravel() {
 
         <TravelBlock>
           <TravelHeader>
+            <TravelIcon>
+              <CarIcon />
+            </TravelIcon>
             <div>
               <TravelTitle>{t("travel.car")}</TravelTitle>
               <Detail>{t("travel.carDetail")}</Detail>
@@ -73,6 +81,7 @@ export function WeddingTravel() {
           <ParkingCard>
             <Subtitle>{t("travel.parking")}</Subtitle>
             <LocationLink href={PARKING_URL} rel="noopener noreferrer" target="_blank">
+              <MapPinIcon />
               {t("common.viewLocation")}
             </LocationLink>
           </ParkingCard>
@@ -82,6 +91,9 @@ export function WeddingTravel() {
 
         <TravelBlock>
           <TravelHeader>
+            <TravelIcon>
+              <HotelIcon />
+            </TravelIcon>
             <div>
               <TravelTitle>{t("travel.hotels")}</TravelTitle>
               <Detail>{t("travel.hotelsDetail")}</Detail>
@@ -92,7 +104,8 @@ export function WeddingTravel() {
               <HotelItem key={hotel.name}>
                 <Subtitle>{hotel.name}</Subtitle>
                 <LocationLink href={hotel.url} rel="noopener noreferrer" target="_blank">
-                  {t("common.viewLocation")}
+                  <MapPinIcon />
+              {t("common.viewLocation")}
                 </LocationLink>
               </HotelItem>
             ))}

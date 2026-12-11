@@ -25,6 +25,25 @@ export const TravelHeader = styled.div`
   align-items: center;
 `;
 
+export const TravelIcon = styled.div`
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  /* Ancho común para que los títulos queden alineados aunque cada dibujo mida distinto. */
+  width: 5rem;
+
+  svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 640px) {
+    width: 4rem;
+  }
+`;
+
 export const TravelTitle = styled.h3`
   margin: 0;
   color: var(--color-brown);
@@ -153,7 +172,10 @@ export const Subtitle = styled.span`
 `;
 
 export const LocationLink = styled.a`
+  display: inline-flex;
   flex: none;
+  gap: 0.4rem;
+  align-items: center;
   padding: 0.35rem 0.85rem;
   color: var(--color-brown);
   background: var(--color-orange);
@@ -162,6 +184,12 @@ export const LocationLink = styled.a`
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
+
+  svg {
+    flex: none;
+    width: 0.85rem;
+    height: auto;
+  }
 
   &:focus-visible {
     outline: 3px solid var(--color-blue);
