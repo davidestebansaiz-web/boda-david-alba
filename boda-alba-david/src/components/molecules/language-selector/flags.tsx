@@ -3,11 +3,13 @@ import type { LanguageCode } from "../../../i18n/languages";
 
 const svgProps = { "aria-hidden": true, focusable: false, viewBox: "0 0 24 16" } as const;
 
+// Bandera de la Segunda República: tres franjas iguales (roja, amarilla y morada).
 function Spain() {
   return (
     <svg {...svgProps}>
       <rect width="24" height="16" fill="#aa151b" />
-      <rect y="4" width="24" height="8" fill="#f1bf00" />
+      <rect y="5.333" width="24" height="5.334" fill="#f1bf00" />
+      <rect y="10.667" width="24" height="5.333" fill="#6b2d8c" />
     </svg>
   );
 }
