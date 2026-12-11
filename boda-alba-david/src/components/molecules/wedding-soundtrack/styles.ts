@@ -14,14 +14,14 @@ export const SpotifyEmbed = styled.iframe`
   display: block;
   flex: none;
   width: 100%;
-  height: 22rem;
+  /* Versión mediana de Spotify (152 px): portada, controles y las primeras canciones. */
+  height: 9.5rem;
   border: 0;
   border-radius: 14px;
 
-  /* Spotify solo dibuja la lista completa por encima de 352 px; justo en el límite se queda en el
-     reproductor compacto y deja el resto del iframe vacío. */
+  /* En móvil, la mínima (80 px): solo la canción actual y los controles, sin lista. */
   @media (max-width: 640px) {
-    height: 26rem;
+    height: 5rem;
   }
 `;
 

@@ -21,7 +21,7 @@ export function WeddingSoundtrack() {
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
         allowFullScreen
         frameBorder="0"
-        height="352"
+        height="152"
         loading="lazy"
         src="https://open.spotify.com/embed/playlist/5eD8vBPE44rHQ42OAT5s2R?utm_source=generator&si=JTrTFblZRXWmyZcB6-edSg"
         title={t("soundtrack.embedTitle")}
