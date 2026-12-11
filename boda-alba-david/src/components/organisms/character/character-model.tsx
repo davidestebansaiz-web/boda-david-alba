@@ -1,7 +1,7 @@
 import { Outlines } from "@react-three/drei";
 import { createPortal, useFrame, useLoader } from "@react-three/fiber";
 import { Fragment, useEffect, useMemo, useRef } from "react";
-import { Mesh, Vector3 } from "three";
+import { Group, Mesh, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import characterUrl from "../../../assets/models/personaje.glb?url";
@@ -21,6 +21,12 @@ const WINKING_SHAPE_KEY = "guino";
 const MORPH_MIN = 0.2;
 const MORPH_MAX = 0.9;
 const WINK_MIN = 0.2;
+// Giro suave a los lados (radianes) y duración de un vaivén completo (segundos).
+const SWAY_ANGLE = 0.05;
+const SWAY_PERIOD = 5.5;
+// Flotado vertical (unidades del mundo, ±) y duración de un ciclo completo (segundos).
+const FLOAT_AMPLITUDE = 0.035;
+const FLOAT_PERIOD = 4.5;
 const FACING_ROTATION: Record<CharacterFacing, number> = {
   left: -0.45,
   right: 0.45,
@@ -100,6 +106,12 @@ export function CharacterModel({
   onLoaded,
 }: CharacterModelProps) {
   const gltf = useLoader(GLTFLoader, CHARACTER_MODEL_URLS[model]);
+  const groupRef = useRef<Group>(null);
+  const swayPhase = useMemo(() => Math.random() * Math.PI * 2, []);
+  const reduceMotion = useMemo(
+    () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+    [],
+  );
   const speechStateRef = useRef<SpeechState | null>(null);
   const winkStateRef = useRef<WinkState | null>(null);
   const preparedModel = useMemo(() => {
@@ -138,6 +150,12 @@ export function CharacterModel({
   useEffect(() => onLoaded(preparedModel.headCenter), [onLoaded, preparedModel.headCenter]);
   useFrame(({ clock }) => {
     const elapsedTime = clock.getElapsedTime();
+    if (groupRef.current) {
+      const sway = reduceMotion ? 0 : Math.sin((elapsedTime / SWAY_PERIOD) * Math.PI * 2 + swayPhase) * SWAY_ANGLE;
+      groupRef.current.rotation.y = FACING_ROTATION[facing] + sway;
+      const bob = reduceMotion ? 0 : Math.sin((elapsedTime / FLOAT_PERIOD) * Math.PI * 2 + swayPhase) * FLOAT_AMPLITUDE;
+      groupRef.current.position.y = MODEL_Y_POSITION + bob;
+    }
     let speechState = speechStateRef.current
       ?? createSpeechState(Math.random() > 0.35, elapsedTime);
 
@@ -218,8 +236,8 @@ export function CharacterModel({
 
   return (
     <group
+      ref={groupRef}
       position={[0, MODEL_Y_POSITION, 0]}
-      rotation={[0, FACING_ROTATION[facing], 0]}
       scale={preparedModel.scale}
     >
       <primitive object={preparedModel.model} />

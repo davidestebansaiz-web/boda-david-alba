@@ -8,21 +8,28 @@ export const ChatContainer = styled.article<{ $invert: boolean }>`
 `;
 
 export const Avatar = styled.div`
+  position: relative;
   flex: none;
   width: 5.25rem;
   height: 5.25rem;
-  overflow: hidden;
-  background: var(--color-orange);
-  border-radius: 50%;
 
-  > section {
-    width: 100%;
-    height: 100%;
+  /* El círculo naranja es solo un fondo: la cabeza lo desborda sin recortarse. */
+  &::before {
+    position: absolute;
+    inset: -0.4rem;
+    background: var(--color-orange);
+    border-radius: 50%;
+    content: "";
   }
 
-  @media (max-width: 640px) {
-    width: 4.125rem;
-    height: 4.125rem;
+  > section {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 150%;
+    height: 150%;
+    overflow: visible;
+    transform: translate(-50%, -50%);
   }
 `;
 

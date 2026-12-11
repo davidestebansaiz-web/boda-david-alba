@@ -17,6 +17,12 @@ export const SpotifyEmbed = styled.iframe`
   height: 22rem;
   border: 0;
   border-radius: 14px;
+
+  /* Spotify solo dibuja la lista completa por encima de 352 px; justo en el límite se queda en el
+     reproductor compacto y deja el resto del iframe vacío. */
+  @media (max-width: 640px) {
+    height: 26rem;
+  }
 `;
 
 export const ContestDivider = styled.div`
