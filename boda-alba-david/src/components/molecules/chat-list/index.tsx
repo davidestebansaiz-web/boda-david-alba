@@ -14,7 +14,7 @@ type ChatListProps = {
 export default function ChatList({ options, className }: ChatListProps) {
   const { t } = useTranslation();
   return (
-    <ChatListContainer className={className} aria-label={t("common.conversations")}>
+    <ChatListContainer data-scrollable className={className} aria-label={t("common.conversations")}>
       {options.map(({ id, ...chatProps }) => <Chat key={id} {...chatProps} />)}
     </ChatListContainer>
   );

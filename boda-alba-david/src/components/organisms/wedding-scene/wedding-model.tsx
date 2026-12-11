@@ -12,9 +12,10 @@ import { CharacterManager, LANGUAGE_COSTUME_PARTS } from "./crowd/character-mana
 // Mallas de personaje ocultas de partida: los bocadillos con corazón (nunca se muestran) y los
 // complementos de idioma (los activa el gestor de personajes: gorro pirata, barba de enano).
 const HIDDEN_CHARACTER_PART_PREFIXES = ["corazon", ...LANGUAGE_COSTUME_PARTS.map(({ prefix }) => prefix)];
-// Elementos de detalle (flores y piedras) con el contorno al mínimo, como los personajes.
-const THIN_LINE_MESH_PREFIXES = ["flores_", "piedra"];
-const THIN_LINE_STRENGTH = 0.15;
+// Elementos decorativos del campo (flores, piedras, arbustos y macetas) sin contorno.
+// Se reconocen por el material ("det_*"): las flores y macetas son mallas de varios materiales
+// cuyas partes no conservan el nombre del nodo.
+const DECORATION_MATERIAL_PREFIX = "det_";
 const MODEL_Y_POSITION = -1.45;
 // GLTFLoader removes dots from node names to keep them compatible with animation paths.
 const TREE_MESH_NAMES = new Set([
@@ -79,6 +80,11 @@ function isHousePlantMesh(mesh: Mesh): boolean {
   return mesh.name.startsWith("hierbaBase");
 }
 
+function isDecorationMesh(mesh: Mesh): boolean {
+  const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  return materials.some((material) => material.name.startsWith(DECORATION_MATERIAL_PREFIX));
+}
+
 function isHouseExterior(mesh: Mesh): boolean {
   const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
   const belongsToHouse = materials.some(
@@ -124,7 +130,8 @@ export function WeddingModel({
     const lineArtMeshes = visibleSceneMeshes.filter(
       (mesh) => !GROUND_MESH_NAMES.has(mesh.name)
         && !TREE_MESH_NAMES.has(mesh.name)
-        && !isHousePlantMesh(mesh),
+        && !isHousePlantMesh(mesh)
+        && !isDecorationMesh(mesh),
     );
     const groundMeshes = normalizedModel.meshes.filter((mesh) => GROUND_MESH_NAMES.has(mesh.name));
     const exteriorMeshes = visibleSceneMeshes.filter(isHouseExterior);
@@ -181,8 +188,6 @@ export function WeddingModel({
       polygonOffsetFactor: linePolygonOffsetFactor,
       renderOrder: lineRenderOrder,
       thresholdAngle: (mesh) => (mesh.name === "ventana" ? 20 : lineThresholdAngle),
-      isThinLine: (mesh) => THIN_LINE_MESH_PREFIXES.some((prefix) => mesh.name.startsWith(prefix)),
-      thinLineStrength: THIN_LINE_STRENGTH,
       toneMapped: lineToneMapped,
       transparent: lineTransparent,
       visible: lineArt,
